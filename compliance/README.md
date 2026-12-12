@@ -10,7 +10,7 @@ The catalog schema is [framework-catalog.schema.json](schema/framework-catalog.s
 - A rule with no reviewed mapping has an empty mapping list. The product must display that as unmapped/unassessed, never as passing coverage.
 - A rule mapping marked `partiallySupports` contributes evidence toward a control; it cannot establish that the entire control passes.
 - Framework entries, control catalogs, and mapping catalogs may carry `effectiveFrom`/`effectiveTo` dates. Unknown dates are omitted rather than inferred. Control hierarchy parent IDs must resolve within the pinned control catalog and may not contain cycles.
-- Rule-to-control mapping review metadata is stored in the versioned [CIS mapping catalog](mappings/aws-cis-foundations-5.0.0.v1.json), separate from rule detection semantics. Every row pins the exact rule version, control, mapping type, rationale, and source. The initial rows are `pendingReview`; no human reviewer is claimed by this implementation. Approved or rejected rows must record both reviewer and timestamp.
+- Rule-to-control mapping review metadata is stored in versioned CIS mapping catalogs under `mappings/`, separate from rule detection semantics. Every row pins the exact rule version, control, mapping type, rationale, and source. Mapping catalog `1.0.0` is the original pending-review release; `1.0.1` records review decisions, with approved or rejected rows carrying the reviewer's name and timestamp. Changes to rule references are released in a new baseline version as well.
 
 ## Deterministic control assessment
 
