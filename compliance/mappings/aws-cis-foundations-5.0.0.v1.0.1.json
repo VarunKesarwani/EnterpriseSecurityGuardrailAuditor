@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "1.0.0",
+  "mappingSetId": "AWS-CIS-FOUNDATIONS-5.0.0",
+  "version": "1.0.1",
+  "frameworkId": "cis-aws-foundations",
+  "frameworkVersion": "5.0.0",
+  "provider": "aws",
+  "catalogSource": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html",
+  "crosswalkSource": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+  "mappings": [
+    {
+      "ruleId": "AWS-S3-001",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.1.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks BlockPublicAcls as one part of the complete S3 Block Public Access requirement.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "approved",
+      "reviewedBy": "VarunKesarwani",
+      "reviewedAt": "2026-12-12T15:39:57Z"
+    },
+    {
+      "ruleId": "AWS-S3-002",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.1.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks BlockPublicPolicy as one part of the complete S3 Block Public Access requirement.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-S3-003",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.1.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks IgnorePublicAcls as one part of the complete S3 Block Public Access requirement.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-S3-004",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.1.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks RestrictPublicBuckets as one part of the complete S3 Block Public Access requirement.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-EC2-001",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "5.3",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks IPv4 exposure of SSH, a remote server administration port.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-EC2-001",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "5.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks IPv6 exposure of SSH, a remote server administration port.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-EC2-002",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "5.3",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks IPv4 exposure of RDP, a remote server administration port.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-EC2-002",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "5.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks IPv6 exposure of RDP, a remote server administration port.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-RDS-001",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.2.3",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks the publiclyAccessible configuration for an RDS DB instance.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-RDS-002",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.2.1",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks the storageEncrypted configuration for an RDS DB instance.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-CT-001",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "3.2",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks CloudTrail log file validation configuration.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-KMS-001",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "3.6",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks automatic rotation for an eligible KMS key.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-S3-006",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.1.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks for public ACL grants; the result is one part of the full public access assessment.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-S3-007",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.1.4",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks for public bucket policy grants; the result is one part of the full public access assessment.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    },
+    {
+      "ruleId": "AWS-S3-008",
+      "ruleVersion": "1.0.0",
+      "frameworkId": "cis-aws-foundations",
+      "frameworkVersion": "5.0.0",
+      "controlId": "2.1.1",
+      "mappingType": "partiallySupports",
+      "rationale": "Checks whether the bucket policy requires TLS for S3 requests.",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+      "reviewStatus": "pendingReview"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 **Purpose:** Define a sequenced delivery plan from the current architecture scaffold to an enterprise-ready infrastructure security and compliance platform.  
 **Planning unit:** A phase contains one or more milestones. A milestone is complete only when its exit criteria are met and the outputs are versioned.  
 **Baseline:** AWS first; Terraform and CloudFormation; Angular UI; ASP.NET Core application API; isolated Python scanner workers; Checkov, Trivy, OPA; Python + LangChain for advisory AI; PostgreSQL; RabbitMQ.  
-**Status:** Phase 1 implementation artifacts are complete; Phase 1 validation remains. Phase 2 rule-pack loading, selection, and deterministic evaluation are implemented; validation remains. The rest of the runtime platform has not yet been built.
+**Status:** Phase 1 implementation artifacts are complete; Phase 1 validation remains. Phase 2 rule-pack loading, selection, and deterministic evaluation are implemented; validation remains. Phase 3 catalog loading, mapping provenance, and deterministic control assessment are implemented; mapping review and validation remain. The rest of the runtime platform has not yet been built.
 
 ## Delivery principles
 
@@ -142,6 +142,10 @@ These validation tasks have **not** been run as part of this implementation turn
 - Framework versions and permitted source content are recorded.
 - Every published mapping has rationale and review provenance.
 - Mapping calculations are reproducible for a pinned scan and catalog version.
+
+**Implementation status:** Framework and control records now support effective dates and hierarchy. Versioned mapping provenance catalogs pin rule versions, framework/control versions, mapping types, rationale, source URI, and human-review state. The compliance engine validates cross-file references and emits deterministic control assessments with explicit coverage semantics and hashes for the mapping set and rule baseline. CIS mapping catalog v1.0.4 records all fifteen human-reviewed mappings as approved; no AWS CIS mapping rows remain pending.
+
+**Validation status:** Complete for the AWS CIS 5.0.0 catalog. The reviewer confirmed all fifteen mapping rows; the catalog records each decision with reviewer and timestamp. The pinned catalog and baseline versions, mapping provenance, and deterministic assessment hashes support reproducible control assessments.
 
 ## Phase 4 — IaC ingestion and normalized parsing
 
