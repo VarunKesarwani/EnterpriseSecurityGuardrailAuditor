@@ -126,6 +126,23 @@ public static class RuleEvaluator
     {
         if (left.ValueKind == JsonValueKind.Number && right.ValueKind == JsonValueKind.Number)
             return left.TryGetDecimal(out var l) && right.TryGetDecimal(out var r) && l == r;
+        if (left.ValueKind != right.ValueKind) return false;
+        if (left.ValueKind == JsonValueKind.Object)
+        {
+            var leftProperties = left.EnumerateObject().ToArray();
+            var rightProperties = right.EnumerateObject().ToArray();
+            if (leftProperties.Length != rightProperties.Length
+                || leftProperties.Select(property => property.Name).Distinct(StringComparer.Ordinal).Count() != leftProperties.Length
+                || rightProperties.Select(property => property.Name).Distinct(StringComparer.Ordinal).Count() != rightProperties.Length)
+                return false;
+            return leftProperties.All(property => right.TryGetProperty(property.Name, out var rightValue) && JsonEqual(property.Value, rightValue));
+        }
+        if (left.ValueKind == JsonValueKind.Array)
+        {
+            var leftItems = left.EnumerateArray().ToArray();
+            var rightItems = right.EnumerateArray().ToArray();
+            return leftItems.Length == rightItems.Length && leftItems.Zip(rightItems).All(pair => JsonEqual(pair.First, pair.Second));
+        }
         return left.ValueKind == right.ValueKind && left.ToString() == right.ToString();
     }
 

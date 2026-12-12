@@ -32,7 +32,7 @@ public sealed record SecurityRule
     public required IReadOnlyList<RuleComplianceMapping> ComplianceMappings { get; init; }
     public required RuleRemediation Remediation { get; init; }
     public required IReadOnlyList<RuleReference> References { get; init; }
-    public RuleStatus Status { get; init; } = RuleStatus.Active;
+    public required RuleStatus Status { get; init; }
 }
 
 public sealed record SecurityRuleBaseline
@@ -57,7 +57,7 @@ public sealed record RuleMetadata
     public required RuleEngine Owner { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public required DateTimeOffset UpdatedAt { get; init; }
-    public IReadOnlyList<string> Tags { get; init; } = [];
+    public required IReadOnlyList<string> Tags { get; init; }
 }
 
 public sealed record RuleScope
@@ -95,7 +95,7 @@ public sealed record RuleRemediation
 {
     public required string Guidance { get; init; }
     public string? SecureExample { get; init; }
-    public bool RequiresHumanApproval { get; init; } = true;
+    public required bool RequiresHumanApproval { get; init; }
 }
 
 public sealed record RuleReference
