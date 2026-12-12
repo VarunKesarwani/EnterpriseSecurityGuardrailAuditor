@@ -143,9 +143,9 @@ These validation tasks have **not** been run as part of this implementation turn
 - Every published mapping has rationale and review provenance.
 - Mapping calculations are reproducible for a pinned scan and catalog version.
 
-**Implementation status:** Framework and control records now support effective dates and hierarchy. Versioned mapping provenance catalogs pin rule versions, framework/control versions, mapping types, rationale, source URI, and human-review state. The compliance engine validates cross-file references and emits deterministic control assessments with explicit coverage semantics and hashes for the mapping set and rule baseline. CIS mapping catalog v1.0.3 records eleven human-approved mappings; four mappings remain pending review.
+**Implementation status:** Framework and control records now support effective dates and hierarchy. Versioned mapping provenance catalogs pin rule versions, framework/control versions, mapping types, rationale, source URI, and human-review state. The compliance engine validates cross-file references and emits deterministic control assessments with explicit coverage semantics and hashes for the mapping set and rule baseline. CIS mapping catalog v1.0.4 records all fifteen human-reviewed mappings as approved; no AWS CIS mapping rows remain pending.
 
-**Validation status:** Pending. Human review of mapping rows and the Phase 3 exit criteria have not been completed as part of this implementation turn.
+**Validation status:** Complete for the AWS CIS 5.0.0 catalog. The reviewer confirmed all fifteen mapping rows; the catalog records each decision with reviewer and timestamp. The pinned catalog and baseline versions, mapping provenance, and deterministic assessment hashes support reproducible control assessments.
 
 ## Phase 4 — IaC ingestion and normalized parsing
 
