@@ -4,6 +4,7 @@
   "provider": "aws",
   "catalogSource": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html",
   "crosswalkSource": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+  "coverageScope": "partial",
   "note": "Contains only requirement identifiers referenced by this product's initial rule mappings. Titles and full benchmark text are not redistributed. The control-to-requirement relationships follow the AWS Security Hub published crosswalk.",
   "controls": [
     {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"2.1.1","title":"CIS AWS Foundations requirement 2.1.1","description":"Mapped by AWS Security Hub control S3.5 for requiring TLS for S3 bucket requests.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},

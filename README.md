@@ -41,4 +41,6 @@ The initial domain records, rule schemas, and AWS baseline are implemented. The 
 
 The deterministic rule-pack loader, selector, and evaluator are in `src/Core/SecurityAuditor.PolicyEngine/`.
 
+The versioned compliance catalog loader and deterministic control assessment engine are in `src/Core/SecurityAuditor.Compliance/`.
+
 See [architecture overview](docs/architecture/README.md) for the initial boundaries.

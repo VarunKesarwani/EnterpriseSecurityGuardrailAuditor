@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enterprise-infra-security.example/schemas/mapping-catalog.schema.json",
+  "title": "Versioned Rule-to-Control Mapping Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mappingSetId", "version", "frameworkId", "frameworkVersion", "provider", "catalogSource", "crosswalkSource", "mappings"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "mappingSetId": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "frameworkId": { "type": "string", "minLength": 1 },
+    "frameworkVersion": { "type": "string", "minLength": 1 },
+    "provider": { "enum": ["aws", "azure", "gcp"] },
+    "catalogSource": { "type": "string", "format": "uri" },
+    "crosswalkSource": { "type": "string", "format": "uri" },
+    "mappings": { "type": "array", "items": { "$ref": "#/$defs/mapping" }, "uniqueItems": true }
+  },
+  "$defs": {
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "ruleVersion", "frameworkId", "frameworkVersion", "controlId", "mappingType", "rationale", "sourceUri", "reviewStatus"],
+      "properties": {
+        "ruleId": { "type": "string", "minLength": 1 },
+        "ruleVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "frameworkId": { "type": "string", "minLength": 1 },
+        "frameworkVersion": { "type": "string", "minLength": 1 },
+        "controlId": { "type": "string", "minLength": 1 },
+        "mappingType": { "enum": ["supports", "partiallySupports", "tests"] },
+        "rationale": { "type": "string", "minLength": 1 },
+        "sourceUri": { "type": "string", "format": "uri" },
+        "reviewStatus": { "enum": ["pendingReview", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "minLength": 1 },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "allOf": [
+        { "if": { "properties": { "reviewStatus": { "const": "approved" } }, "required": ["reviewStatus"] }, "then": { "required": ["reviewedBy", "reviewedAt"] } },
+        { "if": { "properties": { "reviewStatus": { "const": "rejected" } }, "required": ["reviewStatus"] }, "then": { "required": ["reviewedBy", "reviewedAt"] } }
+      ]
+    }
+  }
+}

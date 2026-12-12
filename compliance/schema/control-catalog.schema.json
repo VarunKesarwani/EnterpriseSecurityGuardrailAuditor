@@ -4,14 +4,17 @@
   "title": "Versioned Compliance Control Catalog",
   "type": "object",
   "additionalProperties": false,
-  "required": ["frameworkId", "frameworkVersion", "provider", "catalogSource", "crosswalkSource", "controls"],
+  "required": ["frameworkId", "frameworkVersion", "provider", "catalogSource", "crosswalkSource", "coverageScope", "controls"],
   "properties": {
     "frameworkId": { "type": "string", "minLength": 1 },
     "frameworkVersion": { "type": "string", "minLength": 1 },
     "provider": { "enum": ["aws", "azure", "gcp"] },
     "catalogSource": { "type": "string", "format": "uri" },
     "crosswalkSource": { "type": "string", "format": "uri" },
+    "coverageScope": { "enum": ["partial", "complete"] },
     "note": { "type": "string" },
+    "effectiveFrom": { "type": "string", "format": "date" },
+    "effectiveTo": { "type": "string", "format": "date" },
     "controls": { "type": "array", "items": { "$ref": "#/$defs/control" }, "uniqueItems": true }
   },
   "$defs": {
@@ -25,7 +28,9 @@
         "title": { "type": "string", "minLength": 1 },
         "description": { "type": "string", "minLength": 1 },
         "parentControlId": { "type": "string" },
-        "sourceUri": { "type": "string", "format": "uri" }
+        "sourceUri": { "type": "string", "format": "uri" },
+        "effectiveFrom": { "type": "string", "format": "date" },
+        "effectiveTo": { "type": "string", "format": "date" }
       }
     }
   }

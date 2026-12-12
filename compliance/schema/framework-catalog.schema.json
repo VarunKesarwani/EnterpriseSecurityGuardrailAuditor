@@ -22,7 +22,9 @@
         "version": { "type": "string", "minLength": 1 },
         "publisher": { "type": "string", "minLength": 1 },
         "sourceUri": { "type": "string", "format": "uri" },
-        "status": { "enum": ["planned", "active", "retired"] }
+        "status": { "enum": ["planned", "active", "retired"] },
+        "effectiveFrom": { "type": "string", "format": "date" },
+        "effectiveTo": { "type": "string", "format": "date" }
       }
     }
   }
