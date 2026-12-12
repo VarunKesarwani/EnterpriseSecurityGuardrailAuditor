@@ -143,7 +143,7 @@ These validation tasks have **not** been run as part of this implementation turn
 - Every published mapping has rationale and review provenance.
 - Mapping calculations are reproducible for a pinned scan and catalog version.
 
-**Implementation status:** Framework and control records now support effective dates and hierarchy. Versioned mapping provenance catalogs pin rule versions, framework/control versions, mapping types, rationale, source URI, and human-review state. The compliance engine validates cross-file references and emits deterministic control assessments with explicit coverage semantics and hashes for the mapping set and rule baseline. CIS mapping catalog v1.0.2 records seven human-approved mappings; eight mappings remain pending review.
+**Implementation status:** Framework and control records now support effective dates and hierarchy. Versioned mapping provenance catalogs pin rule versions, framework/control versions, mapping types, rationale, source URI, and human-review state. The compliance engine validates cross-file references and emits deterministic control assessments with explicit coverage semantics and hashes for the mapping set and rule baseline. CIS mapping catalog v1.0.3 records eleven human-approved mappings; four mappings remain pending review.
 
 **Validation status:** Pending. Human review of mapping rows and the Phase 3 exit criteria have not been completed as part of this implementation turn.
 
