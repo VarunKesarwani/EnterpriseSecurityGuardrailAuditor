@@ -1,0 +1,1544 @@
+{
+  "baselineId": "AWS-FOUNDATION",
+  "version": "1.0.0",
+  "schemaVersion": "1.0.0",
+  "provider": "aws",
+  "description": "Initial AWS infrastructure security baseline for Terraform and CloudFormation. Evidence-backed rule mappings target CIS AWS Foundations Benchmark 5.0.0 and are marked partial; remaining rules are unmapped.",
+  "ruleIds": [
+    "AWS-S3-001",
+    "AWS-S3-002",
+    "AWS-S3-003",
+    "AWS-S3-004",
+    "AWS-S3-005",
+    "AWS-EC2-001",
+    "AWS-EC2-002",
+    "AWS-EC2-004",
+    "AWS-RDS-001",
+    "AWS-RDS-002",
+    "AWS-RDS-003",
+    "AWS-IAM-001",
+    "AWS-IAM-002",
+    "AWS-CT-001",
+    "AWS-KMS-001",
+    "AWS-ECR-001",
+    "AWS-ELB-001",
+    "AWS-S3-006",
+    "AWS-S3-007",
+    "AWS-S3-008",
+    "AWS-S3-006",
+    "AWS-S3-007",
+    "AWS-S3-008"
+  ],
+  "rules": [
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 public ACLs blocked",
+        "description": "Require S3 bucket public ACL access to be blocked.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "critical",
+        "rationale": "Public ACLs can expose sensitive objects to anonymous users.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket_public_access_block",
+          "AWS::S3::Bucket"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/blockPublicAcls",
+          "value": false
+        },
+        "evidencePath": "/attributes/blockPublicAcls"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks BlockPublicAcls as one part of the complete S3 Block Public Access requirement."
+        }
+      ],
+      "remediation": {
+        "guidance": "Enable the S3 Block Public Access setting for bucket ACLs.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-002",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 public bucket policies blocked",
+        "description": "Require S3 bucket public policy access to be blocked.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "critical",
+        "rationale": "Public bucket policies can disclose or allow modification of bucket data.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket_public_access_block",
+          "AWS::S3::Bucket"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/blockPublicPolicy",
+          "value": false
+        },
+        "evidencePath": "/attributes/blockPublicPolicy"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks BlockPublicPolicy as one part of the complete S3 Block Public Access requirement."
+        }
+      ],
+      "remediation": {
+        "guidance": "Enable the S3 Block Public Access setting for bucket policies.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-003",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 public access is not ignored",
+        "description": "Require S3 to ignore public ACLs and policies.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "high",
+        "rationale": "Ignoring public ACLs and restrictions can make bucket data publicly accessible.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket_public_access_block",
+          "AWS::S3::Bucket"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/ignorePublicAcls",
+          "value": false
+        },
+        "evidencePath": "/attributes/ignorePublicAcls"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks IgnorePublicAcls as one part of the complete S3 Block Public Access requirement."
+        }
+      ],
+      "remediation": {
+        "guidance": "Enable the S3 setting that ignores public ACLs.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-004",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 public access restrictions are not limited",
+        "description": "Require S3 to restrict public bucket policies.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "critical",
+        "rationale": "Without public access restrictions, policy changes may expose bucket data.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket_public_access_block",
+          "AWS::S3::Bucket"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/restrictPublicBuckets",
+          "value": false
+        },
+        "evidencePath": "/attributes/restrictPublicBuckets"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks RestrictPublicBuckets as one part of the complete S3 Block Public Access requirement."
+        }
+      ],
+      "remediation": {
+        "guidance": "Enable the S3 setting that restricts public buckets.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.1",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-005",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 default encryption configuration missing",
+        "description": "Flag a bucket without an explicit default server-side encryption configuration.",
+        "provider": "aws",
+        "category": "encryption",
+        "severity": "high",
+        "rationale": "Explicit default encryption configuration provides an auditable baseline and supports KMS-specific requirements.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "encryption"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket_server_side_encryption_configuration",
+          "AWS::S3::Bucket"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/encryptionConfigurationConfigured",
+          "value": false
+        },
+        "evidencePath": "/attributes/encryptionConfigurationConfigured"
+      },
+      "complianceMappings": [],
+      "remediation": {
+        "guidance": "Configure bucket default server-side encryption using the organization-approved encryption algorithm and key.",
+        "requiresHumanApproval": true
+      },
+      "references": [],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-EC2-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "SSH open to the internet",
+        "description": "Flag security group ingress that exposes TCP port 22 to all IPv4 addresses.",
+        "provider": "aws",
+        "category": "network",
+        "severity": "critical",
+        "rationale": "Internet-wide SSH exposure enables opportunistic access attempts against instances.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "ec2",
+          "security-group",
+          "ssh"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_security_group_rule",
+          "aws_security_group",
+          "AWS::EC2::SecurityGroup"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "anyOf",
+          "conditions": [
+            {
+              "operator": "allOf",
+              "conditions": [
+                {
+                  "operator": "equals",
+                  "path": "/attributes/direction",
+                  "value": "ingress"
+                },
+                {
+                  "operator": "equals",
+                  "path": "/attributes/protocol",
+                  "value": "tcp"
+                },
+                {
+                  "operator": "lessThanOrEqual",
+                  "path": "/attributes/fromPort",
+                  "value": 22
+                },
+                {
+                  "operator": "greaterThanOrEqual",
+                  "path": "/attributes/toPort",
+                  "value": 22
+                },
+                {
+                  "operator": "anyOf",
+                  "conditions": [
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "0.0.0.0/0"
+                    },
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "::/0"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "operator": "allOf",
+              "conditions": [
+                {
+                  "operator": "equals",
+                  "path": "/attributes/direction",
+                  "value": "ingress"
+                },
+                {
+                  "operator": "equals",
+                  "path": "/attributes/protocol",
+                  "value": "-1"
+                },
+                {
+                  "operator": "anyOf",
+                  "conditions": [
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "0.0.0.0/0"
+                    },
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "::/0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "evidencePath": "/attributes/cidrRanges"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "5.3",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks IPv4 exposure of SSH, a remote server administration port."
+        },
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "5.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks IPv6 exposure of SSH, a remote server administration port."
+        }
+      ],
+      "remediation": {
+        "guidance": "Restrict SSH ingress to approved administrative CIDRs or use a managed access path.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control EC2.53",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control EC2.53",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        },
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control EC2.54",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control EC2.54",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-EC2-002",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "RDP open to the internet",
+        "description": "Flag security group ingress that exposes TCP port 3389 to all IPv4 addresses.",
+        "provider": "aws",
+        "category": "network",
+        "severity": "critical",
+        "rationale": "Internet-wide RDP exposure creates a high-risk remote access path.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "ec2",
+          "security-group",
+          "rdp"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_security_group_rule",
+          "aws_security_group",
+          "AWS::EC2::SecurityGroup"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "anyOf",
+          "conditions": [
+            {
+              "operator": "allOf",
+              "conditions": [
+                {
+                  "operator": "equals",
+                  "path": "/attributes/direction",
+                  "value": "ingress"
+                },
+                {
+                  "operator": "equals",
+                  "path": "/attributes/protocol",
+                  "value": "tcp"
+                },
+                {
+                  "operator": "lessThanOrEqual",
+                  "path": "/attributes/fromPort",
+                  "value": 3389
+                },
+                {
+                  "operator": "greaterThanOrEqual",
+                  "path": "/attributes/toPort",
+                  "value": 3389
+                },
+                {
+                  "operator": "anyOf",
+                  "conditions": [
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "0.0.0.0/0"
+                    },
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "::/0"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "operator": "allOf",
+              "conditions": [
+                {
+                  "operator": "equals",
+                  "path": "/attributes/direction",
+                  "value": "ingress"
+                },
+                {
+                  "operator": "equals",
+                  "path": "/attributes/protocol",
+                  "value": "-1"
+                },
+                {
+                  "operator": "anyOf",
+                  "conditions": [
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "0.0.0.0/0"
+                    },
+                    {
+                      "operator": "contains",
+                      "path": "/attributes/cidrRanges",
+                      "value": "::/0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "evidencePath": "/attributes/cidrRanges"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "5.3",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks IPv4 exposure of RDP, a remote server administration port."
+        },
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "5.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks IPv6 exposure of RDP, a remote server administration port."
+        }
+      ],
+      "remediation": {
+        "guidance": "Restrict RDP ingress to approved administrative CIDRs or use a managed access path.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control EC2.53",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control EC2.53",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        },
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control EC2.54",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control EC2.54",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-EC2-004",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "EBS volume encryption disabled",
+        "description": "Require encryption for EBS volumes.",
+        "provider": "aws",
+        "category": "encryption",
+        "severity": "high",
+        "rationale": "Unencrypted block storage can expose data if snapshots or volumes are mishandled.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "ebs",
+          "encryption"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_ebs_volume",
+          "AWS::EC2::Volume"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/encrypted",
+          "value": false
+        },
+        "evidencePath": "/attributes/encrypted"
+      },
+      "complianceMappings": [],
+      "remediation": {
+        "guidance": "Enable EBS encryption and use an approved KMS key where required.",
+        "requiresHumanApproval": true
+      },
+      "references": [],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-RDS-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "RDS instance publicly accessible",
+        "description": "Flag RDS instances configured for public network accessibility.",
+        "provider": "aws",
+        "category": "network",
+        "severity": "critical",
+        "rationale": "Public database endpoints increase exposure to credential attacks and exploitation.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "rds",
+          "network"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_db_instance",
+          "AWS::RDS::DBInstance"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/publiclyAccessible",
+          "value": true
+        },
+        "evidencePath": "/attributes/publiclyAccessible"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.2.3",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks the publiclyAccessible configuration for an RDS DB instance."
+        }
+      ],
+      "remediation": {
+        "guidance": "Disable public accessibility and route database access through private subnets and approved network controls.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control RDS.2",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control RDS.2",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-RDS-002",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "RDS storage encryption disabled",
+        "description": "Require storage encryption for RDS instances.",
+        "provider": "aws",
+        "category": "encryption",
+        "severity": "high",
+        "rationale": "Unencrypted database storage increases data exposure risk.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "rds",
+          "encryption"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_db_instance",
+          "AWS::RDS::DBInstance"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/storageEncrypted",
+          "value": false
+        },
+        "evidencePath": "/attributes/storageEncrypted"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.2.1",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks the storageEncrypted configuration for an RDS DB instance."
+        }
+      ],
+      "remediation": {
+        "guidance": "Enable storage encryption when creating the DB instance; migrating existing instances may require a controlled snapshot/restore procedure.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control RDS.3",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control RDS.3",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-RDS-003",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "RDS deletion protection disabled",
+        "description": "Flag production RDS instances without deletion protection.",
+        "provider": "aws",
+        "category": "resilience",
+        "severity": "medium",
+        "rationale": "Accidental or unauthorized deletion can cause data loss and service disruption.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "rds",
+          "resilience"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_db_instance",
+          "AWS::RDS::DBInstance"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/deletionProtection",
+          "value": false
+        },
+        "evidencePath": "/attributes/deletionProtection"
+      },
+      "complianceMappings": [],
+      "remediation": {
+        "guidance": "Enable deletion protection for production database instances.",
+        "requiresHumanApproval": true
+      },
+      "references": [],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-IAM-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "IAM policy grants wildcard actions",
+        "description": "Flag IAM policy statements that allow Action '*'.",
+        "provider": "aws",
+        "category": "identity",
+        "severity": "critical",
+        "rationale": "Wildcard actions can grant broad permissions well beyond the workload's needs.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "iam",
+          "least-privilege"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_iam_policy",
+          "AWS::IAM::Policy",
+          "AWS::IAM::Role"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "contains",
+          "path": "/attributes/wildcardActions",
+          "value": "*"
+        },
+        "evidencePath": "/attributes/wildcardActions"
+      },
+      "complianceMappings": [],
+      "remediation": {
+        "guidance": "Replace wildcard actions with the minimum required actions and scope resources where possible.",
+        "requiresHumanApproval": true
+      },
+      "references": [],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-IAM-002",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "IAM policy grants wildcard resources",
+        "description": "Flag IAM policy statements with Resource '*'.",
+        "provider": "aws",
+        "category": "identity",
+        "severity": "high",
+        "rationale": "Wildcard resources can make otherwise limited actions applicable across the account.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "iam",
+          "least-privilege"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_iam_policy",
+          "AWS::IAM::Policy",
+          "AWS::IAM::Role"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "contains",
+          "path": "/attributes/wildcardResources",
+          "value": "*"
+        },
+        "evidencePath": "/attributes/wildcardResources"
+      },
+      "complianceMappings": [],
+      "remediation": {
+        "guidance": "Scope the statement to the specific resources the workload needs.",
+        "requiresHumanApproval": true
+      },
+      "references": [],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-CT-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "CloudTrail log file validation disabled",
+        "description": "Require CloudTrail log file integrity validation.",
+        "provider": "aws",
+        "category": "logging",
+        "severity": "medium",
+        "rationale": "Log validation helps detect modification or deletion of delivered log files.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "cloudtrail",
+          "logging"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_cloudtrail",
+          "AWS::CloudTrail::Trail"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/enableLogFileValidation",
+          "value": false
+        },
+        "evidencePath": "/attributes/enableLogFileValidation"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "3.2",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks CloudTrail log file validation configuration."
+        }
+      ],
+      "remediation": {
+        "guidance": "Enable log file validation on the trail.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control CloudTrail.4",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control CloudTrail.4",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-KMS-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "KMS key rotation disabled",
+        "description": "Flag customer-managed symmetric KMS keys without automatic rotation.",
+        "provider": "aws",
+        "category": "encryption",
+        "severity": "medium",
+        "rationale": "Automatic rotation reduces the duration of exposure if key material is compromised.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "kms",
+          "key-management"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_kms_key",
+          "AWS::KMS::Key"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/enableKeyRotation",
+          "value": false
+        },
+        "evidencePath": "/attributes/enableKeyRotation"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "3.6",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks automatic rotation for an eligible KMS key."
+        }
+      ],
+      "remediation": {
+        "guidance": "Enable automatic rotation for eligible customer-managed symmetric keys.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control KMS.4",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control KMS.4",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-ECR-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "ECR image scanning on push disabled",
+        "description": "Require image scanning on push for ECR repositories.",
+        "provider": "aws",
+        "category": "vulnerability-management",
+        "severity": "medium",
+        "rationale": "Scanning images on push helps identify vulnerable packages before deployment.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "ecr",
+          "container"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_ecr_repository",
+          "AWS::ECR::Repository"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/scanOnPush",
+          "value": false
+        },
+        "evidencePath": "/attributes/scanOnPush"
+      },
+      "complianceMappings": [],
+      "remediation": {
+        "guidance": "Enable image scanning on push or configure an equivalent continuous scanning policy.",
+        "requiresHumanApproval": true
+      },
+      "references": [],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-ELB-001",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "Load balancer accepts plaintext HTTP",
+        "description": "Flag internet-facing application load balancers with HTTP listeners and no approved redirect.",
+        "provider": "aws",
+        "category": "transport-security",
+        "severity": "high",
+        "rationale": "Plaintext HTTP can expose session and application data in transit.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "elb",
+          "tls"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_lb_listener",
+          "AWS::ElasticLoadBalancingV2::Listener"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "allOf",
+          "conditions": [
+            {
+              "operator": "equals",
+              "path": "/attributes/protocol",
+              "value": "HTTP"
+            },
+            {
+              "operator": "equals",
+              "path": "/attributes/internetFacing",
+              "value": true
+            },
+            {
+              "operator": "notEquals",
+              "path": "/attributes/defaultActionType",
+              "value": "redirect"
+            }
+          ]
+        },
+        "evidencePath": "/attributes/protocol"
+      },
+      "complianceMappings": [],
+      "remediation": {
+        "guidance": "Use an HTTPS listener with an approved TLS policy and redirect HTTP traffic to HTTPS.",
+        "requiresHumanApproval": true
+      },
+      "references": [],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-006",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 ACL grants public access",
+        "description": "Flag S3 bucket ACLs that grant read or write access to all users or authenticated users.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "critical",
+        "rationale": "A public ACL can expose bucket objects or permit unintended writes.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access",
+          "acl"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket",
+          "AWS::S3::Bucket"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/publicAclGrantsPublicAccess",
+          "value": true
+        },
+        "evidencePath": "/attributes/publicAclGrantsPublicAccess"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks for public ACL grants; the result is one part of the full public access assessment."
+        }
+      ],
+      "remediation": {
+        "guidance": "Remove public-read and public-write ACL grants. Prefer bucket policies and IAM policies scoped to named principals.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-007",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 bucket policy grants public access",
+        "description": "Flag S3 bucket policies that grant public access without effective restrictions.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "critical",
+        "rationale": "An unrestricted public policy can expose objects or allow unintended access to bucket data.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access",
+          "policy"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket",
+          "aws_s3_bucket_policy",
+          "AWS::S3::Bucket",
+          "AWS::S3::BucketPolicy"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/publicPolicyGrantsPublicAccess",
+          "value": true
+        },
+        "evidencePath": "/attributes/publicPolicyGrantsPublicAccess"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks for public bucket policy grants; the result is one part of the full public access assessment."
+        }
+      ],
+      "remediation": {
+        "guidance": "Replace public principals with approved named principals and narrowly scoped actions/resources. Review policy conditions before changing access.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-008",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 bucket permits plaintext requests",
+        "description": "Flag S3 bucket policies that do not deny requests made without TLS.",
+        "provider": "aws",
+        "category": "transport-security",
+        "severity": "high",
+        "rationale": "TLS protects data in transit between clients and S3.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "tls"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket",
+          "aws_s3_bucket_policy",
+          "AWS::S3::Bucket",
+          "AWS::S3::BucketPolicy"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/requireTls",
+          "value": false
+        },
+        "evidencePath": "/attributes/requireTls"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.1",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks whether the bucket policy requires TLS for S3 requests."
+        }
+      ],
+      "remediation": {
+        "guidance": "Add a bucket policy that denies requests when aws:SecureTransport is false, while preserving required service access.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.5",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.5",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-006",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 ACL grants public access",
+        "description": "Flag S3 bucket ACLs that grant read or write access to all users or authenticated users.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "critical",
+        "rationale": "A public ACL can expose bucket objects or permit unintended writes.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access",
+          "acl"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket",
+          "AWS::S3::Bucket"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/publicAclGrantsPublicAccess",
+          "value": true
+        },
+        "evidencePath": "/attributes/publicAclGrantsPublicAccess"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks for public ACL grants; the result is one part of the full public access assessment."
+        }
+      ],
+      "remediation": {
+        "guidance": "Remove public-read and public-write ACL grants. Prefer bucket policies and IAM policies scoped to named principals.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-007",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 bucket policy grants public access",
+        "description": "Flag S3 bucket policies that grant public access without effective restrictions.",
+        "provider": "aws",
+        "category": "storage",
+        "severity": "critical",
+        "rationale": "An unrestricted public policy can expose objects or allow unintended access to bucket data.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "public-access",
+          "policy"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket",
+          "aws_s3_bucket_policy",
+          "AWS::S3::Bucket",
+          "AWS::S3::BucketPolicy"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/publicPolicyGrantsPublicAccess",
+          "value": true
+        },
+        "evidencePath": "/attributes/publicPolicyGrantsPublicAccess"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.4",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks for public bucket policy grants; the result is one part of the full public access assessment."
+        }
+      ],
+      "remediation": {
+        "guidance": "Replace public principals with approved named principals and narrowly scoped actions/resources. Review policy conditions before changing access.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.8",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "ruleId": "AWS-S3-008",
+      "version": "1.0.0",
+      "metadata": {
+        "name": "S3 bucket permits plaintext requests",
+        "description": "Flag S3 bucket policies that do not deny requests made without TLS.",
+        "provider": "aws",
+        "category": "transport-security",
+        "severity": "high",
+        "rationale": "TLS protects data in transit between clients and S3.",
+        "owner": "platform",
+        "createdAt": "2026-12-10T00:00:00Z",
+        "updatedAt": "2026-12-10T00:00:00Z",
+        "tags": [
+          "s3",
+          "tls"
+        ]
+      },
+      "scope": {
+        "resourceTypes": [
+          "aws_s3_bucket",
+          "aws_s3_bucket_policy",
+          "AWS::S3::Bucket",
+          "AWS::S3::BucketPolicy"
+        ],
+        "iacFormats": [
+          "terraform",
+          "cloudformation"
+        ]
+      },
+      "detection": {
+        "condition": {
+          "operator": "equals",
+          "path": "/attributes/requireTls",
+          "value": false
+        },
+        "evidencePath": "/attributes/requireTls"
+      },
+      "complianceMappings": [
+        {
+          "frameworkId": "cis-aws-foundations",
+          "frameworkVersion": "5.0.0",
+          "controlId": "2.1.1",
+          "mappingType": "partiallySupports",
+          "rationale": "Checks whether the bucket policy requires TLS for S3 requests."
+        }
+      ],
+      "remediation": {
+        "guidance": "Add a bucket policy that denies requests when aws:SecureTransport is false, while preserving required service access.",
+        "requiresHumanApproval": true
+      },
+      "references": [
+        {
+          "title": "CIS AWS Foundations Benchmark v5.0.0 crosswalk for AWS Security Hub control S3.5",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+        },
+        {
+          "title": "AWS Security Hub control S3.5",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"
+        }
+      ],
+      "status": "active"
+    }
+  ]
+}

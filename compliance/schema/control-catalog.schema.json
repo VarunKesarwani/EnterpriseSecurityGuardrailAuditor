@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enterprise-infra-security.example/schemas/control-catalog.schema.json",
+  "title": "Versioned Compliance Control Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["frameworkId", "frameworkVersion", "provider", "catalogSource", "crosswalkSource", "controls"],
+  "properties": {
+    "frameworkId": { "type": "string", "minLength": 1 },
+    "frameworkVersion": { "type": "string", "minLength": 1 },
+    "provider": { "enum": ["aws", "azure", "gcp"] },
+    "catalogSource": { "type": "string", "format": "uri" },
+    "crosswalkSource": { "type": "string", "format": "uri" },
+    "note": { "type": "string" },
+    "controls": { "type": "array", "items": { "$ref": "#/$defs/control" }, "uniqueItems": true }
+  },
+  "$defs": {
+    "control": {
+      "type": "object", "additionalProperties": false,
+      "required": ["frameworkId", "frameworkVersion", "controlId", "title", "description", "sourceUri"],
+      "properties": {
+        "frameworkId": { "type": "string", "minLength": 1 },
+        "frameworkVersion": { "type": "string", "minLength": 1 },
+        "controlId": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "parentControlId": { "type": "string" },
+        "sourceUri": { "type": "string", "format": "uri" }
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enterprise-infra-security.example/schemas/security-rule.schema.json",
+  "title": "Security Rule",
+  "description": "Versioned, declarative rule evaluated against normalized infrastructure resource attributes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ruleId", "version", "metadata", "scope", "detection", "complianceMappings", "remediation", "references", "status"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "ruleId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,15}-[A-Z0-9]{2,12}-[0-9]{3}$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "detection": { "$ref": "#/$defs/detection" },
+    "complianceMappings": { "type": "array", "items": { "$ref": "#/$defs/complianceMapping" } },
+    "remediation": { "$ref": "#/$defs/remediation" },
+    "references": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
+    "status": { "enum": ["draft", "active", "deprecated", "disabled"] }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "description", "provider", "category", "severity", "rationale", "owner", "createdAt", "updatedAt", "tags"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 },
+        "provider": { "enum": ["aws", "azure", "gcp"] }, "category": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["critical", "high", "medium", "low", "informational"] },
+        "rationale": { "type": "string", "minLength": 1 }, "owner": { "enum": ["platform", "checkov", "trivy", "opa"] },
+        "createdAt": { "type": "string", "format": "date-time" }, "updatedAt": { "type": "string", "format": "date-time" },
+        "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+      }
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resourceTypes", "iacFormats"],
+      "properties": {
+        "resourceTypes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "iacFormats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["terraform", "cloudformation"] } }
+      }
+    },
+    "detection": {
+      "type": "object", "additionalProperties": false, "required": ["condition", "evidencePath"],
+      "properties": { "condition": { "$ref": "#/$defs/condition" }, "evidencePath": { "type": "string", "pattern": "^/" } }
+    },
+    "condition": {
+      "type": "object", "additionalProperties": false, "required": ["operator"],
+      "properties": {
+        "operator": { "enum": ["allOf", "anyOf", "not", "equals", "notEquals", "greaterThan", "greaterThanOrEqual", "lessThan", "lessThanOrEqual", "in", "contains", "exists"] },
+        "path": { "type": "string", "pattern": "^/" }, "value": {},
+        "conditions": { "type": "array", "items": { "$ref": "#/$defs/condition" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "operator": { "enum": ["allOf", "anyOf"] } }, "required": ["operator"] }, "then": { "required": ["conditions"], "properties": { "conditions": { "minItems": 1 } } } },
+        { "if": { "properties": { "operator": { "const": "not" } }, "required": ["operator"] }, "then": { "required": ["conditions"], "properties": { "conditions": { "minItems": 1, "maxItems": 1 } } } },
+        { "if": { "properties": { "operator": { "enum": ["equals", "notEquals", "greaterThan", "greaterThanOrEqual", "lessThan", "lessThanOrEqual", "in", "contains", "exists"] } }, "required": ["operator"] }, "then": { "required": ["path"] } },
+        { "if": { "properties": { "operator": { "const": "exists" } }, "required": ["operator"] }, "then": { "required": ["value"], "properties": { "value": { "type": "boolean" } } } }
+      ]
+    },
+    "complianceMapping": {
+      "type": "object", "additionalProperties": false, "required": ["frameworkId", "frameworkVersion", "controlId", "mappingType"],
+      "properties": {
+        "frameworkId": { "type": "string", "minLength": 1 }, "frameworkVersion": { "type": "string", "minLength": 1 },
+        "controlId": { "type": "string", "minLength": 1 }, "mappingType": { "enum": ["supports", "partiallySupports", "tests"] }, "rationale": { "type": "string" }
+      }
+    },
+    "remediation": {
+      "type": "object", "additionalProperties": false, "required": ["guidance", "requiresHumanApproval"],
+      "properties": { "guidance": { "type": "string", "minLength": 1 }, "secureExample": { "type": "string" }, "requiresHumanApproval": { "type": "boolean" } }
+    },
+    "reference": {
+      "type": "object", "additionalProperties": false, "required": ["title", "url"],
+      "properties": { "title": { "type": "string", "minLength": 1 }, "url": { "type": "string", "format": "uri" } }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "frameworkId": "cis-aws-foundations",
+  "frameworkVersion": "5.0.0",
+  "provider": "aws",
+  "catalogSource": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html",
+  "crosswalkSource": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html",
+  "note": "Contains only requirement identifiers referenced by this product's initial rule mappings. Titles and full benchmark text are not redistributed. The control-to-requirement relationships follow the AWS Security Hub published crosswalk.",
+  "controls": [
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"2.1.1","title":"CIS AWS Foundations requirement 2.1.1","description":"Mapped by AWS Security Hub control S3.5 for requiring TLS for S3 bucket requests.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"2.1.4","title":"CIS AWS Foundations requirement 2.1.4","description":"Mapped by AWS Security Hub controls S3.1 and S3.8 for S3 Block Public Access settings and public access prevention.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"2.2.1","title":"CIS AWS Foundations requirement 2.2.1","description":"Mapped by AWS Security Hub control RDS.3 for RDS storage encryption at rest.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"2.2.3","title":"CIS AWS Foundations requirement 2.2.3","description":"Mapped by AWS Security Hub control RDS.2 for prohibiting public access to RDS instances.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"3.2","title":"CIS AWS Foundations requirement 3.2","description":"Mapped by AWS Security Hub control CloudTrail.4 for CloudTrail log file validation.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"3.6","title":"CIS AWS Foundations requirement 3.6","description":"Mapped by AWS Security Hub control KMS.4 for automatic KMS key rotation.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"5.3","title":"CIS AWS Foundations requirement 5.3","description":"Mapped by AWS Security Hub control EC2.53 for internet-exposed remote server administration ports over IPv4.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"},
+    {"frameworkId":"cis-aws-foundations","frameworkVersion":"5.0.0","controlId":"5.4","title":"CIS AWS Foundations requirement 5.4","description":"Mapped by AWS Security Hub control EC2.54 for internet-exposed remote server administration ports over IPv6.","sourceUri":"https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html"}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "frameworks": [
+    {
+      "frameworkId": "cis-aws-foundations",
+      "name": "CIS AWS Foundations Benchmark",
+      "version": "5.0.0",
+      "publisher": "Center for Internet Security",
+      "sourceUri": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html",
+      "status": "active"
+    },
+    {
+      "frameworkId": "cis-aws-foundations",
+      "name": "CIS AWS Foundations Benchmark",
+      "version": "7.1.0",
+      "publisher": "Center for Internet Security",
+      "sourceUri": "https://www.cisecurity.org/insights/blog/cis-benchmarks-november-2026-update",
+      "status": "planned"
+    },
+    {
+      "frameworkId": "nist-sp-800-53",
+      "name": "Security and Privacy Controls for Information Systems and Organizations",
+      "version": "Rev. 5 Release 5.2.0",
+      "publisher": "National Institute of Standards and Technology",
+      "sourceUri": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+      "status": "planned"
+    },
+    {
+      "frameworkId": "pci-dss",
+      "name": "Payment Card Industry Data Security Standard",
+      "version": "4.0.1",
+      "publisher": "PCI Security Standards Council",
+      "sourceUri": "https://www.pcisecuritystandards.org/document_library/",
+      "status": "planned"
+    }
+  ]
+}
