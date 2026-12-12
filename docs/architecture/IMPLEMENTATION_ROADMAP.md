@@ -3,7 +3,7 @@
 **Purpose:** Define a sequenced delivery plan from the current architecture scaffold to an enterprise-ready infrastructure security and compliance platform.  
 **Planning unit:** A phase contains one or more milestones. A milestone is complete only when its exit criteria are met and the outputs are versioned.  
 **Baseline:** AWS first; Terraform and CloudFormation; Angular UI; ASP.NET Core application API; isolated Python scanner workers; Checkov, Trivy, OPA; Python + LangChain for advisory AI; PostgreSQL; RabbitMQ.  
-**Status:** Phase 1 implementation artifacts are complete; Phase 1 validation remains. The runtime platform has not yet been built.
+**Status:** Phase 1 implementation artifacts are complete; Phase 1 validation remains. Phase 2 rule-pack loading, selection, and deterministic evaluation are implemented; validation remains. The rest of the runtime platform has not yet been built.
 
 ## Delivery principles
 
@@ -109,6 +109,10 @@ These validation tasks have **not** been run as part of this implementation turn
 - All active baseline rules load and evaluate against representative normalized resource examples.
 - Unknown operators, invalid pointers, invalid types, and unsupported schema versions are rejected safely.
 - Repeated evaluation yields identical outcomes and evidence.
+
+**Implementation status:** The .NET `SecurityAuditor.PolicyEngine` library now loads and validates checked-in baseline packs, records a SHA-256 content pin, filters rules by baseline version/provider/resource type/IaC format/status, and evaluates v1 conditions with match/no-match/indeterminate outcomes. Lifecycle and immutable release rules are documented in [rules/README.md](../../rules/README.md). The duplicate AWS-S3-006/007/008 entries in the initial baseline were removed so its manifest and rule list contain the same 20 unique rules.
+
+**Validation status:** Pending. The Phase 2 exit criteria have not been run as part of this implementation turn.
 
 ## Phase 3 — Compliance catalog and mappings
 

@@ -39,4 +39,6 @@ The folders are rooted directly in this repository; `InfrastructureSecurityAudit
 
 The initial domain records, rule schemas, and AWS baseline are implemented. The scanner, APIs, workers, persistence, AI workflows, and dashboard are still to be built according to the [implementation roadmap](docs/architecture/IMPLEMENTATION_ROADMAP.md).
 
+The deterministic rule-pack loader, selector, and evaluator are in `src/Core/SecurityAuditor.PolicyEngine/`.
+
 See [architecture overview](docs/architecture/README.md) for the initial boundaries.
