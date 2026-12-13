@@ -222,11 +222,15 @@ These validation tasks have **not** been run as part of this implementation turn
 
 **Milestones**
 
-- **M6.1 — Canonical finding:** Convert platform and external tool results into SecurityFinding.
-- **M6.2 — Deduplication:** Define stable key from rule, resource, location, and normalized evidence; preserve all contributing engines.
-- **M6.3 — Compliance evaluation:** Aggregate finding outcomes using the reviewed Phase 3 mappings.
-- **M6.4 — Risk model v1:** Set exact formula, denominator, severity weights, caps, and handling for indeterminate/suppressed findings.
-- **M6.5 — Snapshot:** Persist score inputs, model version, and severity counts with each completed scan.
+- **M6.1 — Normalize and deduplicate findings:** Produce canonical SecurityFinding records with stable identity and provenance.
+- **M6.2 — Compute compliance outcomes:** Apply reviewed Phase 3 mappings to normalized findings.
+- **M6.3 — Calculate and snapshot risk:** Define the deterministic v1 model and capture its versioned inputs with each completed scan.
+
+**Tasks**
+
+- **M6.1:** Define the canonical finding fields and normalization rules; map platform and scanner observations into the contract; define the stable deduplication key; retain original observations and all contributing engine/rule identifiers; add golden examples for duplicate, malformed, and distinct findings.
+- **M6.2:** Define how finding states map to control outcomes; aggregate results using only reviewed Phase 3 mappings; cover suppressed, accepted-risk, false-positive, and indeterminate cases; add golden examples for pass, fail, and not-evaluated outcomes.
+- **M6.3:** Specify the risk formula, denominator, severity weights, caps, and exclusions; document worked examples and edge cases; attach model version, score inputs, and severity counts to scan results; verify recalculation under a new model creates a separate snapshot.
 
 **Functional requirements**
 
