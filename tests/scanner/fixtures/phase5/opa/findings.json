@@ -1,0 +1,1 @@
+{"result":[{"expressions":[{"value":[{"rule_id":"ORG-001","resource_id":"aws_s3_bucket.example","title":"S3 public access is blocked","description":"Bucket public access is enabled.","severity":"HIGH","file_path":"main.tf","line":7,"evidence":{"public":true}}]}]}]}

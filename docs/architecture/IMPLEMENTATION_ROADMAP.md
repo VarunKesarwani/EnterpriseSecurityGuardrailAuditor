@@ -205,9 +205,12 @@ These validation tasks have **not** been run as part of this implementation turn
 - `src/Scanner/CheckovAdapter/`
 - `src/Scanner/TrivyAdapter/`
 - `src/Scanner/OPAAdapter/`
+- `src/Scanner/PlatformRuleAdapter/`
+- `src/Scanner/SecurityAuditor.Scanner.Common/ContainerExecution.cs`
 - `src/Workers/ScanWorker/`
 - `deploy/docker/`
-- `tests/scanner/`, `tests/policies/`, `tests/security/`
+- `tests/scanner/` including deterministic Phase 5 adapter fixtures
+- `tests/policies/`, `tests/security/`
 
 **Exit criteria**
 

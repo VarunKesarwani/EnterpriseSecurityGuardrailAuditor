@@ -18,7 +18,8 @@ InfrastructureSecurityAuditor/
 │   │   ├── CloudFormationScanner/
 │   │   ├── CheckovAdapter/
 │   │   ├── TrivyAdapter/
-│   │   └── OPAAdapter/
+│   │   ├── OPAAdapter/
+│   │   └── PlatformRuleAdapter/
 │   ├── Workers/ScanWorker/
 │   ├── AI/
 │   │   ├── ComplianceAgent/
@@ -43,6 +44,8 @@ The initial domain records, rule schemas, AWS baseline, and first static Terrafo
 The Phase 4 scanner libraries accept a file or directory and return `InfrastructureResource` records plus diagnostics. See [scanner input limits](docs/architecture/PHASE4_SCANNER_LIMITS.md) for accepted inputs and the statically supported syntax.
 
 The deterministic rule-pack loader, selector, and evaluator are in `src/Core/SecurityAuditor.PolicyEngine/`.
+
+Phase 5 scanner adapters and restricted Docker execution are in `src/Scanner/`. Their fixture-driven tests are in `tests/scanner/SecurityAuditor.Scanner.Tests.csproj`; external scanner runs require locally available images pinned by SHA-256 digest.
 
 The versioned compliance catalog loader and deterministic control assessment engine are in `src/Core/SecurityAuditor.Compliance/`.
 

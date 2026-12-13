@@ -1,0 +1,7 @@
+[
+  { "name": "clean", "stdoutFile": "clean.json", "exitCode": 0, "expectedExitState": "Clean" },
+  { "name": "findings", "stdoutFile": "findings.json", "exitCode": 0, "expectedExitState": "Findings" },
+  { "name": "malformed", "stdoutFile": "malformed.json", "exitCode": 0, "expectedExitState": "Failed" },
+  { "name": "timeout", "timedOut": true, "expectedExitState": "TimedOut" },
+  { "name": "tool-failure", "exitCode": 2, "stderr": "fixture tool failure", "expectedExitState": "Failed" }
+]

@@ -1,0 +1,18 @@
+# Scanner adapter contract
+
+`IScannerAdapter` is the common boundary for external policy engines. A request supplies the IaC input path, Phase 4 normalized resources, an exact expected tool version, a digest-pinned container image, resource limits, a timeout, adapter configuration, and explicit rule ownership declarations. Adapters never infer that a missing runtime or invalid output means a clean scan.
+
+Each result records the engine, observed version, effective configuration, `Clean`/`Findings`/`Incomplete`/`Failed`/`TimedOut` exit state, normalized findings, and diagnostics. `Incomplete` means evaluation finished but at least one rule could not be determined. The request must include the authoritative rule ownership map. Findings preserve their engine and original rule identifier; output is rejected if a rule ID is unowned or assigned to a different engine.
+
+## Supported adapter inputs
+
+- **Checkov:** scans a file or directory using JSON output; optional `framework` selection. Requires the installed Checkov version to exactly match `ExpectedVersion`.
+- **Trivy:** scans a file or directory using the `config` command, JSON output, and the misconfiguration scanner; optional severity filter. Requires the installed Trivy version to exactly match `ExpectedVersion`.
+- **OPA:** evaluates `data.enterprise_security.findings` by default, or a configured data document path, against a caller supplied bundle directory. Input is JSON containing normalized resources and source locations. Each returned finding must contain `rule_id`; optional fields are `resource_id`, `title`, `description`, `severity`, `file_path`, `line`, and `evidence`. Requires the installed OPA version to exactly match `ExpectedVersion`.
+- **Platform rules:** `PlatformRuleAdapter` accepts a checked-in `LoadedRulePack` and runs its active rules owned by `platform` against the supplied normalized resources. `ExpectedVersion` is the exact baseline version. Every active rule in that pack must agree with the request's explicit rule ownership map. Matches preserve rule ID/version, severity, source location, compliance mappings, and configured evidence; indeterminate evaluations return `Incomplete` with diagnostics.
+
+Checkov, Trivy, and OPA require a container image reference pinned with `@sha256:<digest>` and a matching exact `ExpectedVersion`. The Docker image must already be present locally because execution uses `--pull=never`. Each version probe and scan/evaluation runs in its own named container; the adapter forcibly removes it after completion, timeout, or cancellation. If removal cannot be confirmed, the result is a failure.
+
+Every container uses `--network=none`, a read-only root filesystem, read-only staged input mounts, dropped capabilities, `no-new-privileges`, UID/GID `65532:65532`, and a bounded `/tmp` tmpfs. The Docker CLI receives no host environment variables, credentials, or Docker socket mount. CPU, memory, process-count, tmpfs, and timeout limits are recorded in the result configuration and validated before launch. Defaults are 1.5 CPUs, 1 GiB memory, 128 processes, 64 MiB tmpfs, and a five-minute scan timeout; maximum configurable values are 8 CPUs, 8 GiB memory, 1,024 processes, 1 GiB tmpfs, and 30 minutes. IaC input is collected with Phase 4 intake limits and copied into a temporary staging directory before mounting. OPA bundles are copied into a bounded, symlink-free temporary directory and mounted read-only.
+
+Version mismatch, timeout, non-success exit, output truncation, schema errors, ownership conflicts, and container cleanup failures all produce failed adapter results with no findings.
