@@ -149,6 +149,8 @@ These validation tasks have **not** been run as part of this implementation turn
 
 ## Phase 4 — IaC ingestion and normalized parsing
 
+**Implementation status:** Static scanner libraries provide bounded file intake, Terraform literal/resource parsing with local module expansion and simple variable propagation, CloudFormation YAML/JSON resource parsing, source identity, and shared AWS normalization for the documented contract fields. The implementation expands security-group rules, static IAM policy statements, and statically linked load-balancer listeners. Representative valid, malformed, and unsupported fixtures are checked in under `tests/scanner/fixtures/phase4/`. Dynamic Terraform constructs, remote modules, unresolved CloudFormation intrinsics, and effective S3 ACL/policy semantics remain indeterminate. Automated assertions over the fixtures and further normalization coverage remain before Phase 4 exit criteria can be closed.
+
 **Milestones**
 
 - **M4.1 — File intake:** Define accepted file types, size/count limits, archive behavior, and validation errors.

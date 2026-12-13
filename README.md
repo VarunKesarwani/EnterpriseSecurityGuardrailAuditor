@@ -13,6 +13,7 @@ InfrastructureSecurityAuditor/
 │   │   ├── SecurityAuditor.Application/
 │   │   └── SecurityAuditor.Infrastructure/
 │   ├── Scanner/
+│   │   ├── SecurityAuditor.Scanner.Common/
 │   │   ├── TerraformScanner/
 │   │   ├── CloudFormationScanner/
 │   │   ├── CheckovAdapter/
@@ -37,7 +38,9 @@ The folders are rooted directly in this repository; `InfrastructureSecurityAudit
 - AI orchestration uses LangChain. AI explains findings and proposes remediation; deterministic rules and policy evaluation determine compliance results.
 - The project starts as a modular application with isolated scan workers.
 
-The initial domain records, rule schemas, and AWS baseline are implemented. The scanner, APIs, workers, persistence, AI workflows, and dashboard are still to be built according to the [implementation roadmap](docs/architecture/IMPLEMENTATION_ROADMAP.md).
+The initial domain records, rule schemas, AWS baseline, and first static Terraform and CloudFormation scanner libraries are implemented. The APIs, workers, persistence, AI workflows, and dashboard are still to be built according to the [implementation roadmap](docs/architecture/IMPLEMENTATION_ROADMAP.md).
+
+The Phase 4 scanner libraries accept a file or directory and return `InfrastructureResource` records plus diagnostics. See [scanner input limits](docs/architecture/PHASE4_SCANNER_LIMITS.md) for accepted inputs and the statically supported syntax.
 
 The deterministic rule-pack loader, selector, and evaluator are in `src/Core/SecurityAuditor.PolicyEngine/`.
 
