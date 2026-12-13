@@ -38,6 +38,23 @@ class ScanStore:
                     reason TEXT NOT NULL,
                     reviewed_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS remediation_workflow (
+                    finding_id TEXT PRIMARY KEY REFERENCES findings(finding_id) ON DELETE CASCADE,
+                    status TEXT NOT NULL CHECK(status IN ('Open','In Progress','Resolved','Accepted Risk','Suppressed')),
+                    actor TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    expires_at TEXT,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS remediation_workflow_events (
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    finding_id TEXT NOT NULL REFERENCES findings(finding_id) ON DELETE CASCADE,
+                    status TEXT NOT NULL,
+                    actor TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    expires_at TEXT,
+                    created_at TEXT NOT NULL
+                );
             """)
 
     def save_scan(self, source_format: str, scan: dict[str, Any]) -> None:
@@ -68,6 +85,26 @@ class ScanStore:
             )
         return {"decision": decision, "reviewer": reviewer, "reason": reason, "reviewedAt": reviewed_at}
 
+    def set_remediation(self, finding_id: str, status: str, actor: str, reason: str,
+                        expires_at: str | None = None) -> dict[str, str | None] | None:
+        from datetime import datetime, timezone
+
+        updated_at = datetime.now(timezone.utc).isoformat()
+        with self._connect() as connection:
+            exists = connection.execute("SELECT 1 FROM findings WHERE finding_id=?", (finding_id,)).fetchone()
+            if not exists:
+                return None
+            connection.execute(
+                "INSERT INTO remediation_workflow(finding_id,status,actor,reason,expires_at,updated_at) VALUES(?,?,?,?,?,?) "
+                "ON CONFLICT(finding_id) DO UPDATE SET status=excluded.status,actor=excluded.actor,reason=excluded.reason,expires_at=excluded.expires_at,updated_at=excluded.updated_at",
+                (finding_id, status, actor, reason, expires_at, updated_at),
+            )
+            connection.execute(
+                "INSERT INTO remediation_workflow_events(finding_id,status,actor,reason,expires_at,created_at) VALUES(?,?,?,?,?,?)",
+                (finding_id, status, actor, reason, expires_at, updated_at),
+            )
+        return {"status": status, "actor": actor, "reason": reason, "expiresAt": expires_at, "updatedAt": updated_at}
+
     def list_scans(self, limit: int = 20) -> list[dict[str, Any]]:
         with self._connect() as connection:
             rows = connection.execute(
@@ -87,12 +124,28 @@ class ScanStore:
                 "SELECT f.finding_id,r.decision,r.reviewer,r.reason,r.reviewed_at FROM findings f "
                 "LEFT JOIN reviews r ON r.finding_id=f.finding_id WHERE f.scan_id=?", (scan_id,)
             ).fetchall()
+            remediation = connection.execute(
+                "SELECT f.finding_id,w.status,w.actor,w.reason,w.expires_at,w.updated_at FROM findings f "
+                "LEFT JOIN remediation_workflow w ON w.finding_id=f.finding_id WHERE f.scan_id=?", (scan_id,)
+            ).fetchall()
+            remediation_events = connection.execute(
+                "SELECT e.finding_id,e.status,e.actor,e.reason,e.expires_at,e.created_at FROM remediation_workflow_events e "
+                "JOIN findings f ON f.finding_id=e.finding_id WHERE f.scan_id=? ORDER BY e.event_id", (scan_id,)
+            ).fetchall()
         review_map = {r[0]: {"decision": r[1], "reviewer": r[2], "reason": r[3], "reviewedAt": r[4]} for r in reviews if r[1]}
+        remediation_map = {r[0]: {"status": r[1] or "Open", "actor": r[2], "reason": r[3],
+                                  "expiresAt": r[4], "updatedAt": r[5]} for r in remediation}
+        event_map: dict[str, list[dict[str, Any]]] = {}
+        for event in remediation_events:
+            event_map.setdefault(event[0], []).append({"status": event[1], "actor": event[2], "reason": event[3],
+                                                        "expiresAt": event[4], "createdAt": event[5]})
         for finding in scan["findings"]:
             review = review_map.get(finding["id"])
             finding["reviewStatus"] = review["decision"] if review else "Pending"
             if review:
                 finding["review"] = review
+            finding["remediation"] = remediation_map[finding["id"]]
+            finding["remediationHistory"] = event_map.get(finding["id"], [])
         return scan
 
     def get_finding(self, finding_id: str) -> dict[str, Any] | None:

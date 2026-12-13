@@ -39,7 +39,7 @@ The folders are rooted directly in this repository; `InfrastructureSecurityAudit
 - AI is advisory: deterministic rules produce findings; the LangChain assistant retrieves approved rule/control context, explains a finding, and proposes a remediation for human review.
 - The project starts as a modular application with isolated scan workers.
 
-The domain, AWS rules, Terraform and CloudFormation scanners, and deterministic evaluation libraries are implemented. An interview-demo path is being added: submit sample IaC to the API, display rule findings in a dashboard, request an AI explanation, and record an approve/reject decision for each remediation suggestion. It is a local demo slice; persistence, authentication, and production hardening remain roadmap work.
+The selected interview challenge is Project 2, Enterprise Security Guardrail Auditor. The challenge runtime is Python-based and API-first, uses SQLite, scans Terraform and CloudFormation for risky AWS configuration, and serves a risk-score dashboard. Existing C# scanner libraries remain in the repository as earlier engineering work; the challenge demo runtime is the Python API in `src/API/security_auditor_api/`.
 
 The Phase 4 scanner libraries accept a file or directory and return `InfrastructureResource` records plus diagnostics. See [scanner input limits](docs/architecture/PHASE4_SCANNER_LIMITS.md) for accepted inputs and the statically supported syntax.
 
@@ -53,24 +53,37 @@ See [architecture overview](docs/architecture/README.md) for the initial boundar
 
 ## Run the interview demo
 
-From the repository root, configure an OpenAI or Ollama model for the LangChain assistant, then start the assistant service:
+Create one Python 3.11+ environment and install both local Python packages:
 
 ```powershell
-Set-Location src/AI/security_assistant
-python -m pip install -e .
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e src/API/security_auditor_api -e src/AI/security_assistant
+```
+
+Start the LangChain assistant in one terminal:
+
+```powershell
+$env:AI_ASSISTANT_HOST = "127.0.0.1"
+$env:AI_ASSISTANT_PORT = "8091"
 $env:AI_ASSISTANT_TOKEN = "<local-service-token>"
+$env:AI_MODEL_PROVIDER = "openai"
 $env:OPENAI_API_KEY = "<your-key>"
 security-auditor-assistant
 ```
 
-In another terminal, configure the .NET API with the same service token and start it from the repository root:
+In another terminal, configure the Python API with the same service token and start it from its project directory:
 
 ```powershell
+Set-Location <repository-root>
+.\.venv\Scripts\Activate.ps1
 $env:AI_ASSISTANT_URL = "http://127.0.0.1:8091"
 $env:AI_ASSISTANT_TOKEN = "<local-service-token>"
-dotnet run --project src/API/SecurityAuditor.API --urls http://localhost:5080
+Set-Location src/API/security_auditor_api
+$env:SECURITY_AUDITOR_REPO_ROOT = (Resolve-Path ../../..).Path
+security-auditor-api
 ```
 
-Open `http://localhost:5080`. The API serves a dependency-free dashboard preview. The Angular source is in `src/Web/security-auditor-ui`; after npm registry access is available, run `npm install`, then `npm run build` there to compile Angular into the API's `wwwroot`. For Ollama, set `AI_MODEL_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434`, and `AI_MODEL=<installed-model>` in the assistant process instead of configuring `OPENAI_API_KEY`.
+Open `http://127.0.0.1:5080`. The Python API serves the dependency-free dashboard preview and persists scans and review decisions in SQLite. The Angular source is in `src/Web/security-auditor-ui`; after npm registry access is available, run `npm install`, then `npm run build` there to compile Angular into the dashboard folder. For Ollama, set `AI_MODEL_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434`, and `AI_MODEL=<installed-model>` in the assistant process instead of configuring `OPENAI_API_KEY`.
 
 The demo stores review decisions in memory and is intended for local interview use. It does not apply IaC changes. Do not expose the demo endpoints as a production service.
