@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Scanner/CheckovAdapter/SecurityAuditor.CheckovAdapter.csproj" />
+    <ProjectReference Include="../../src/Scanner/TrivyAdapter/SecurityAuditor.TrivyAdapter.csproj" />
+    <ProjectReference Include="../../src/Scanner/OPAAdapter/SecurityAuditor.OPAAdapter.csproj" />
+    <ProjectReference Include="../../src/Scanner/PlatformRuleAdapter/SecurityAuditor.PlatformRuleAdapter.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="fixtures/phase5/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../rules/aws/baseline.v1.0.4.json" Link="rules/aws/baseline.v1.0.4.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

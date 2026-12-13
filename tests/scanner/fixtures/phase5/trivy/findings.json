@@ -1,0 +1,1 @@
+{"SchemaVersion":2,"Results":[{"Target":"main.tf","Misconfigurations":[{"ID":"AVD-AWS-0001","Title":"S3 public access is blocked","Message":"Bucket public access is enabled.","Severity":"HIGH","CauseMetadata":{"Resource":"aws_s3_bucket.example","StartLine":7}}]}]}
