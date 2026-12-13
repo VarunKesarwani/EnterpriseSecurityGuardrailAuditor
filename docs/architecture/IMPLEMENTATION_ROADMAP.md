@@ -328,6 +328,8 @@ These validation tasks have **not** been run as part of this implementation turn
 
 ## Phase 9 — LangChain assistant and Security Rules MCP
 
+**Implementation status:** Added a Python LangChain advisory service in `src/AI/security_assistant/`, wired the Phase 8 demo explanation endpoint to it, and added read-only Security Rules MCP tools over the versioned AWS/CIS catalogs. The assistant retrieves only reviewed rule/control material, redacts and bounds finding context, returns source/version citations and unavailable-context notices, and supports configured OpenAI or Ollama chat models. Remote MCP requests require an HS256 tenant bearer token; stdio is documented for trusted local hosts only. Human approve/reject decisions remain explicit in the demo and never apply IaC. Qdrant ingestion/vector retrieval, durable tool-call/review audit, and validation/security evaluation remain outstanding; Phase 9 exit criteria are not closed.
+
 **Milestones**
 
 - **M9.1 — MCP server:** Expose authenticated, tenant-scoped, read-only tools for rule search/detail, control retrieval, mappings, approved remediation guidance, and risk model explanation.

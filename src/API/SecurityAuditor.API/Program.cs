@@ -1,15 +1,48 @@
 using System.Security.Claims;
+using System.Text.Json;
 using SecurityAuditor.Application;
 using SecurityAuditor.Domain;
+using SecurityAuditor.PolicyEngine;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<IScanStore, InMemoryScanStore>();
 builder.Services.AddSingleton<ScanJobQueue>();
 builder.Services.AddSingleton<IScanProcessor, UnconfiguredScanProcessor>();
 builder.Services.AddHostedService<ScanWorker>();
+builder.Services.AddSingleton<DemoWorkflow>();
 builder.Services.AddAuthorization();
 var app = builder.Build();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthorization();
+
+app.MapGet("/api/demo/config", () => Results.Ok(new
+{
+    aiConfigured = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AI_ASSISTANT_URL"))
+        && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AI_ASSISTANT_TOKEN")),
+    model = Environment.GetEnvironmentVariable("AI_MODEL") ?? "Configured AI provider"
+}));
+
+app.MapPost("/api/demo/scan", async (DemoScanRequest request, DemoWorkflow demo, CancellationToken ct) =>
+{
+    try { return Results.Ok(await demo.ScanAsync(request, ct)); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+    catch (FileNotFoundException ex) { return Results.Problem(ex.Message, statusCode: 500); }
+});
+
+app.MapPost("/api/demo/findings/{findingId}/review", (string findingId, DemoReviewRequest request, DemoWorkflow demo) =>
+{
+    try { return Results.Ok(demo.Review(findingId, request)); }
+    catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+});
+
+app.MapPost("/api/demo/ai/explain", async (DemoAiRequest request, DemoWorkflow demo, CancellationToken ct) =>
+{
+    try { return Results.Ok(await demo.ExplainAsync(request.Finding, ct)); }
+    catch (InvalidOperationException ex) { return Results.Problem(ex.Message, statusCode: 503); }
+    catch (HttpRequestException ex) { return Results.Problem(ex.Message, statusCode: 502); }
+    catch (JsonException ex) { return Results.Problem("AI provider returned an unreadable response: " + ex.Message, statusCode: 502); }
+});
 
 static (Guid TenantId, string Actor)? Caller(ClaimsPrincipal user)
 {
