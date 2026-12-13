@@ -3,5 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="../../Core/SecurityAuditor.Application/SecurityAuditor.Application.csproj" />
     <ProjectReference Include="../../Core/SecurityAuditor.Domain/SecurityAuditor.Domain.csproj" />
+    <ProjectReference Include="../../Core/SecurityAuditor.PolicyEngine/SecurityAuditor.PolicyEngine.csproj" />
+    <ProjectReference Include="../../Scanner/TerraformScanner/SecurityAuditor.TerraformScanner.csproj" />
+    <ProjectReference Include="../../Scanner/CloudFormationScanner/SecurityAuditor.CloudFormationScanner.csproj" />
   </ItemGroup>
 </Project>
