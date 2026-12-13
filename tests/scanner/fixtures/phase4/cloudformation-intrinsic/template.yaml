@@ -1,0 +1,15 @@
+Parameters:
+  BucketName:
+    Type: String
+Resources:
+  DynamicBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${BucketName}-${AWS::Region}'
+      PublicAccessBlockConfiguration: !If
+        - EnablePublicAccessBlock
+        - BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+        - Ref: AWS::NoValue
