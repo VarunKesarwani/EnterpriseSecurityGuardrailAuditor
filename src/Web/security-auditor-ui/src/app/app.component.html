@@ -1,8 +1,115 @@
-<div class="layout"><aside class="sidebar"><div class="brand"><span class="mark">⌁</span><b>sentinel</b><small>/ posture</small></div><p class="caption">WORKSPACE</p><div class="nav active">◈ &nbsp; Overview</div><div class="nav">⌕ &nbsp; Infrastructure scans</div><div class="nav">▤ &nbsp; Compliance</div><div class="nav">✓ &nbsp; Review queue</div><p class="side-note">Interview demo<br>Deterministic scan · AI advice<br>Human approval required</p></aside>
-<main><header><div><small class="eyebrow">SECURITY POSTURE / AWS</small><h1>Infrastructure overview</h1><p>Review IaC findings and decide what happens next.</p></div><span class="reviewer">● &nbsp; Security reviewer</span></header>
-<div class="notice">{{aiConfigured?'AI advice is optional and advisory. Scan verdicts come from versioned rules. Remediation requires your review.':'LangChain assistant is not connected. Configure AI_ASSISTANT_URL and AI_ASSISTANT_TOKEN for the API.'}}</div>
-<section class="columns"><article class="panel"><div class="panel-head"><b>Run an infrastructure scan</b><small>Terraform · CloudFormation</small></div><textarea [(ngModel)]="source" spellcheck="false"></textarea><div class="actions"><select [(ngModel)]="format"><option value="terraform">Terraform</option><option value="cloudformation">CloudFormation YAML</option></select><button (click)="runScan()" [disabled]="scanning">{{scanning?'Scanning…':'Run security scan →'}}</button><small>AWS baseline v1.0.4</small></div></article>
-<article class="panel"><div class="panel-head"><b>Latest assessment</b><small>{{scan?'AWS baseline v'+scan.baselineVersion:'No scan yet'}}</small></div><div class="metrics"><div><strong class="risk">{{scan?.riskScore??'—'}}</strong><small>Risk index / 100</small></div><div><strong>{{scan?.resourceCount??'—'}}</strong><small>Resources assessed</small></div><div><strong>{{scan?.findingCount??'—'}}</strong><small>Open findings</small></div></div><p class="footnote">{{scan?(scan.isComplete?'Complete assessment':'Partial assessment · unknowns remain indeterminate')+' · '+highCount+' high/critical':''}}Run a scan to assess IaC against the AWS baseline.</p></article></section>
-<p class="error" *ngIf="error">{{error}}</p><div class="section-title"><b>Findings &amp; remediation review</b><small>{{scan?scan.findingCount+' finding(s) · review each suggestion':'Awaiting scan'}}</small></div>
-<div class="empty" *ngIf="!scan">Your scan findings will appear here with evidence, AI explanation, and review actions.</div><div class="empty" *ngIf="scan&&!scan.findings.length">No matching findings. Review parser diagnostics before treating this as clean.</div>
-<article class="finding" *ngFor="let f of scan?.findings"><div class="finding-head"><b>{{f.title}}</b><span class="badge" [class.high]="f.severity==='High'||f.severity==='Critical'">{{f.severity}}</span></div><small class="meta">{{f.ruleId}} · {{f.resourceId}} · {{f.filePath}}<span *ngIf="f.line">:{{f.line}}</span></small><p>{{f.description}}</p><div class="buttons"><button class="secondary" (click)="explain(f)" [disabled]="f.busy">✦ {{f.busy?'Thinking…':'Explain with AI'}}</button><button class="approve" (click)="review(f,'Approved')" [disabled]="f.reviewStatus==='Approved'||f.reviewStatus==='Rejected'">Approve suggestion</button><button class="reject" (click)="review(f,'Rejected')" [disabled]="f.reviewStatus==='Approved'||f.reviewStatus==='Rejected'">Reject</button><span class="review-state" *ngIf="f.reviewStatus!=='Pending'">{{f.reviewStatus}} by reviewer</span></div><div class="advice"><ng-container *ngIf="f.ai;else rules"><b>AI explanation · {{f.ai.model}}</b><p>{{f.ai.explanation}}</p><b>Suggested remediation · review before use</b><p>{{f.ai.suggestedRemediation}}</p><small *ngIf="f.ai.sources?.length">Sources: {{f.ai.sources?.join(', ')}}</small><small *ngIf="f.ai.unavailableContext?.length">Unavailable context: {{f.ai.unavailableContext?.join('; ')}}</small></ng-container><ng-template #rules><b>Rule rationale</b><p>{{f.rationale}}</p><b>Rule remediation guidance</b><p>{{f.remediation}}</p></ng-template></div></article><footer>Findings are determined by the rules engine. AI does not change scan status or apply infrastructure updates.</footer></main></div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="mark">⌁</span><b>sentinel</b><small>/ posture</small></div>
+    <p class="caption">WORKSPACE</p>
+    <a class="nav active" href="#overview">◈ &nbsp; Overview</a>
+    <a class="nav" href="#scan">⌕ &nbsp; Infrastructure scans</a>
+    <a class="nav" href="#findings">✓ &nbsp; Findings &amp; review</a>
+    <a class="nav" href="#reports">▤ &nbsp; Reports</a>
+    <p class="side-note">AWS posture workspace<br>Rules-based findings<br>Human review required</p>
+  </aside>
+
+  <main id="overview">
+    <header>
+      <div><small class="eyebrow">SECURITY POSTURE / AWS</small><h1>Infrastructure overview</h1><p>Scan infrastructure, track risk, and move findings through review.</p></div>
+      <span class="reviewer">● &nbsp; Security reviewer</span>
+    </header>
+    <div class="notice" role="status">{{aiConfigured?'AI advice is optional and advisory. Scan verdicts come from versioned rules. Remediation requires your review.':'AI advice is not connected. Findings, review, and reports remain available.'}}</div>
+
+    <section class="columns" id="scan">
+      <article class="panel">
+        <div class="panel-head"><b>Run an infrastructure scan</b><small>Terraform · CloudFormation</small></div>
+        <label class="file-label" for="source-file">Upload IaC file</label>
+        <input id="source-file" type="file" accept=".tf,.tfvars,.yaml,.yml,.json" (change)="onFileSelected($event)">
+        <small class="meta">Maximum 100 KB · .tf/.tfvars or CloudFormation YAML/JSON</small>
+        <label class="source-label" for="source-input">Source preview and editor</label>
+        <textarea id="source-input" [(ngModel)]="source" spellcheck="false" aria-label="Infrastructure source"></textarea>
+        <div class="actions">
+          <label class="sr-only" for="source-format">Infrastructure format</label>
+          <select id="source-format" [(ngModel)]="format"><option value="terraform">Terraform</option><option value="cloudformation">CloudFormation</option></select>
+          <button (click)="runScan()" [disabled]="scanning">{{scanning?'Scanning…':'Run security scan →'}}</button>
+          <small>AWS baseline v1.0.4</small>
+        </div>
+      </article>
+
+      <article class="panel posture-panel">
+        <div class="panel-head"><b>Posture snapshot</b><small>{{scan?'Baseline v'+scan.baselineVersion:'No scan selected'}}</small></div>
+        <div class="metrics">
+          <div><strong class="risk">{{scan?.riskScore??'—'}}</strong><small>Risk index / 100</small></div>
+          <div><strong>{{scan?.resourceCount??'—'}}</strong><small>Resources assessed</small></div>
+          <div><strong>{{scan?.findingCount??'—'}}</strong><small>Findings</small></div>
+        </div>
+        <p class="footnote">{{scan?(scan.isComplete?'Complete assessment':'Partial assessment · unknowns remain indeterminate')+' · '+scanFreshness:'Run a scan to build a posture snapshot.'}}</p>
+        <div class="severity-grid" *ngIf="scan" aria-label="Finding counts by severity">
+          <div><b>{{countSeverity('Critical')}}</b><span>Critical</span></div><div><b>{{countSeverity('High')}}</b><span>High</span></div>
+          <div><b>{{countSeverity('Medium')}}</b><span>Medium</span></div><div><b>{{countSeverity('Low')}}</b><span>Low</span></div>
+          <div><b>{{countSeverity('Informational')}}</b><span>Info</span></div>
+        </div>
+        <div class="posture-callout" *ngIf="scan"><b>{{highCount}} high / critical</b><span>{{pendingCount}} finding(s) awaiting review</span></div>
+      </article>
+    </section>
+
+    <section class="panel trend-panel">
+      <div class="panel-head"><div><b>Recent scans</b><small class="block">Risk score history · weighted-findings-v1</small></div><span class="meta">{{loadingScan?'Loading selected scan…':scanHistory.length+' saved scans'}}</span></div>
+      <div class="history-list" *ngIf="scanHistory.length;else noHistory">
+        <button class="history-row" *ngFor="let item of scanHistory" (click)="openScan(item)" [class.selected]="scan?.scanId===item.scanId" [attr.aria-current]="scan?.scanId===item.scanId?'true':null">
+          <span class="history-format">{{item.format==='terraform'?'TF':'CFN'}}</span><span class="history-details"><b>{{item.findingCount}} finding(s) · risk {{item.riskScore}}</b><small>{{item.resourceCount}} resources · baseline {{item.baselineVersion}}</small></span>
+          <time>{{item.createdAt | date:'MMM d, y, h:mm a'}}</time><span class="history-open">View →</span>
+        </button>
+      </div>
+      <ng-template #noHistory><div class="empty compact">Your completed scans will be available here.</div></ng-template>
+    </section>
+
+    <section class="report-bar" id="reports">
+      <div><b>Scan report</b><small>{{scan?'Export the selected snapshot · '+scan.scanId:'Select or run a scan to export a report.'}}</small></div>
+      <div class="actions"><button class="secondary" (click)="exportReport('csv')" [disabled]="!scan">Export CSV</button><button class="secondary" (click)="exportReport('json')" [disabled]="!scan">Export JSON</button></div>
+    </section>
+
+    <div class="diagnostics" *ngIf="scan?.diagnostics?.length">
+      <b>Assessment limitations</b><p *ngFor="let item of scan?.diagnostics">{{item.severity}} · {{item.code}} — {{item.message}}</p>
+    </div>
+    <p class="error" *ngIf="error" role="alert">{{error}}</p>
+
+    <div class="section-title" id="findings"><div><b>Findings &amp; remediation tracking</b><small>{{scan?filteredFindings.length+' matching of '+scan.findingCount+' findings':'Select a scan to view findings'}}</small></div></div>
+    <section class="filter-bar" *ngIf="scan">
+      <label class="search-box">Search <input [(ngModel)]="searchText" (ngModelChange)="page=0" placeholder="Rule, resource, or file" aria-label="Search findings"></label>
+      <label>Severity <select [(ngModel)]="selectedSeverity" (ngModelChange)="page=0"><option>All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
+      <label>Remediation status <select [(ngModel)]="selectedStatus" (ngModelChange)="page=0"><option>All remediation statuses</option><option>Open</option><option>In Progress</option><option>Resolved</option><option>Accepted Risk</option><option>Suppressed</option></select></label>
+    </section>
+    <div class="empty" *ngIf="!scan">Run a scan or choose a saved scan above to review evidence and remediation guidance.</div>
+    <div class="empty" *ngIf="scan&&!scan.findings.length">No findings in this scan. Check the assessment limitations before treating this as a clean result.</div>
+    <div class="empty" *ngIf="scan?.findings?.length&&!filteredFindings.length">No findings match these filters.</div>
+
+    <article class="finding" *ngFor="let f of visibleFindings">
+      <div class="finding-head"><b>{{f.title}}</b><span class="badge" [class.critical]="f.severity==='Critical'" [class.high]="f.severity==='High'">{{f.severity}}</span></div>
+      <small class="meta">{{f.ruleId}} v{{f.ruleVersion}} · {{f.resourceId}} · {{f.filePath}}<span *ngIf="f.line">:{{f.line}}</span></small>
+      <p>{{f.description}}</p>
+      <details class="evidence-details"><summary>Evidence and rule details</summary><div><b>Evidence</b><code>{{f.evidence}}</code><b>Why it matters</b><p>{{f.rationale}}</p><b>Remediation guidance</b><p>{{f.remediation}}</p></div></details>
+      <div class="buttons">
+        <button class="secondary" (click)="explain(f)" [disabled]="f.busy">✦ {{f.busy?'Thinking…':'Explain with AI'}}</button>
+        <ng-container *ngIf="f.reviewStatus==='Pending';else reviewComplete"><button class="approve" (click)="startReview(f,'Approved')">Approve recommendation</button><button class="reject" (click)="startReview(f,'Rejected')">Reject recommendation</button></ng-container>
+        <ng-template #reviewComplete><span class="review-state">{{f.reviewStatus}} · {{f.review?.reviewer}} · {{f.review?.reviewedAt | date:'medium'}}</span></ng-template>
+      </div>
+      <div class="review-form" *ngIf="f.pendingDecision">
+        <label [for]="'reason-'+f.id">{{f.pendingDecision}} recommendation · reason required</label>
+        <textarea [id]="'reason-'+f.id" [(ngModel)]="f.reviewReason" maxlength="1000" rows="2" placeholder="Record why this decision was made"></textarea>
+        <div class="buttons"><button (click)="saveReview(f)" [disabled]="!f.reviewReason?.trim()||f.reviewBusy">{{f.reviewBusy?'Saving…':'Save review decision'}}</button><button class="secondary" (click)="cancelReview(f)" [disabled]="f.reviewBusy">Cancel</button></div>
+      </div>
+      <p class="review-reason" *ngIf="f.review">Reason: {{f.review.reason}}</p>
+      <section class="workflow-panel" aria-label="Remediation tracking">
+        <div><b>Remediation tracking</b><span class="workflow-status">{{f.remediation?.status??'Open'}}</span><small *ngIf="f.remediation?.updatedAt">Updated {{f.remediation?.updatedAt | date:'medium'}} by {{f.remediation?.actor}}</small></div>
+        <p *ngIf="f.remediation?.reason">{{f.remediation?.reason}}<span *ngIf="f.remediation?.expiresAt"> · Expires {{f.remediation?.expiresAt | date:'mediumDate'}}</span></p>
+        <div class="workflow-fields">
+          <label>Status<select [(ngModel)]="f.workflowDraft"><option>Open</option><option>In Progress</option><option>Resolved</option><option>Accepted Risk</option><option>Suppressed</option></select></label>
+          <label class="workflow-reason">Reason<input [(ngModel)]="f.workflowReason" maxlength="1000" placeholder="Required for every status change"></label>
+          <label *ngIf="f.workflowDraft==='Accepted Risk'||f.workflowDraft==='Suppressed'">Expiry (optional)<input type="date" [(ngModel)]="f.workflowExpiry"></label>
+          <button (click)="saveRemediation(f)" [disabled]="!f.workflowReason?.trim()||f.workflowBusy">{{f.workflowBusy?'Saving…':'Update status'}}</button>
+        </div>
+        <details class="workflow-history" *ngIf="f.remediationHistory?.length"><summary>Remediation activity ({{f.remediationHistory?.length}})</summary><ol><li *ngFor="let event of f.remediationHistory"><b>{{event.status}}</b> · {{event.actor}} · {{event.createdAt | date:'medium'}}<p>{{event.reason}}<span *ngIf="event.expiresAt"> · Expires {{event.expiresAt | date:'mediumDate'}}</span></p></li></ol></details>
+      </section>
+      <div class="advice" *ngIf="f.ai"><b>AI explanation · {{f.ai.model}} · advisory</b><p>{{f.ai.explanation}}</p><b>Suggested remediation · review before use</b><p>{{f.ai.suggestedRemediation}}</p><small *ngIf="f.ai.sources?.length">Sources: {{f.ai.sources?.join(', ')}}</small><small *ngIf="f.ai.unavailableContext?.length">Unavailable context: {{f.ai.unavailableContext?.join('; ')}}</small></div>
+    </article>
+    <nav class="pagination" *ngIf="filteredFindings.length>pageSize" aria-label="Finding pages"><button class="secondary" (click)="setPage(-1)" [disabled]="page===0">Previous</button><span>Page {{page+1}} of {{pageCount}}</span><button class="secondary" (click)="setPage(1)" [disabled]="page+1>=pageCount">Next</button></nav>
+    <footer>Findings and risk scores come from the deterministic rules engine. AI advice does not change scan status or apply infrastructure updates.</footer>
+  </main>
+</div>

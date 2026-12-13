@@ -10,6 +10,8 @@ This file records the user's prompts that directed this implementation. Challeng
 4. "lets concentrate our further implementation to this target for tonight."
 5. "This is an actual interview challenge question. I have completed phase 1 of this interview. And this project is part of phase 2 of interview."
 6. "This is the actual interview challenge question. I have completed phase 1 of this interview. And this project is part of phase 2 of interview." (The user supplied the challenge PDF; the request field in that message was blank.)
+7. "continue with implementation?"
+8. "list me pending tasks. if all tasks are completed help me with validation"
 
 ## Challenge-required kickoff prompt
 
@@ -23,3 +25,5 @@ The PDF provides this prompt template for the candidate's first message to their
 ## Selected project
 
 Project 2: Enterprise Security Guardrail Auditor. Build a scanner for Terraform and CloudFormation against a security baseline; flag high-risk patterns such as public S3 and internet-open SSH; show a visual risk-score dashboard. Phase 2 requires a Python-based, API-first solution and a free-tier database.
+
+The challenge's Phase 3 criteria also call for AI-led code changes (no candidate-authored manual edits), use of one AI agent, a full `prompts.md` audit log, and elapsed-time reporting. The final package checklist includes the Phase 1 Tagle summary, a public GitHub link, this prompt log, an AI-generated presentation, and confirmation that any cloud resources are decommissioned. No cloud resources have been provisioned by this implementation work.

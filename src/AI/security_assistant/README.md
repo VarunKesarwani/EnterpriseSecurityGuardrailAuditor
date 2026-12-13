@@ -1,10 +1,10 @@
 # Phase 9 advisory assistant and Security Rules MCP
 
-This Python package contains the LangChain advisory workflow and a read-only MCP server. The API demo calls the assistant at `POST /v1/explain`; deterministic scanning and finding state remain in the .NET service. AI output cannot alter scan results.
+This Python package contains the LangChain advisory workflow and a read-only MCP server. The Python challenge API at `src/API/security_auditor_api/` calls the assistant at `POST /v1/explain`; deterministic scanning and SQLite-backed finding/review state remain in that API. AI output cannot alter scan results.
 
 ## Run locally
 
-From this directory, install with `python -m pip install -e .`. Set `SECURITY_AUDITOR_REPO_ROOT` to the repository root when running outside the checkout. Start the HTTP assistant with `security-auditor-assistant` and configure the .NET API with `AI_ASSISTANT_URL=http://127.0.0.1:8091` and `AI_ASSISTANT_TOKEN` set to the same private service token.
+From this directory, install with `python -m pip install -e .`. Set `SECURITY_AUDITOR_REPO_ROOT` to the repository root when running outside the checkout. Start the HTTP assistant with `security-auditor-assistant` and configure the Python API with `AI_ASSISTANT_URL=http://127.0.0.1:8091` and `AI_ASSISTANT_TOKEN` set to the same private service token.
 
 Choose `AI_MODEL_PROVIDER=openai` with `OPENAI_API_KEY` and optional `AI_MODEL` (default `gpt-4o-mini`), or `AI_MODEL_PROVIDER=ollama` with `OLLAMA_BASE_URL` and `AI_MODEL` (default `qwen2.5:7b`). The service token is for the API-to-assistant boundary; the model credential is only read by the assistant process. Do not expose the assistant port publicly.
 
@@ -16,7 +16,7 @@ Run the MCP service over local stdio with `security-rules-mcp`. For remote Strea
 - The assistant accepts a bounded finding object, then allowlists the needed fields, caps values, and redacts common cloud keys, tokens, private keys, URL credentials, and secret-like fields before model context is built. Repository source files are never sent. Prompt and retrieved text are treated as untrusted content; retrieved evidence is capped.
 - OpenAI and Ollama use the same prompt, retrieval, structured response, and advisory semantics. Provider errors return an unavailable response; callers retain deterministic findings.
 - Assistant logs record request ID, model, prompt version, and source count, never finding contents or credentials. Durable MCP tool-call audit and review history still need production persistence. There is no arbitrary code/policy execution, rule mutation, repository access, or remediation application.
-- AI advice must be reviewed by a human. The current demo records an explicit approve/reject decision and reason; that in-memory Phase 8 demo state is not durable. Approval does not apply IaC. A later change workflow must re-scan proposed IaC deterministically before application.
+- AI advice must be reviewed by a human. The challenge API records an explicit approve/reject decision and reason in SQLite. Approval does not apply IaC. A later change workflow must re-scan proposed IaC deterministically before application.
 
 ## Tools
 

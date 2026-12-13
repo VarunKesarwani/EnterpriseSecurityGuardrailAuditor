@@ -44,6 +44,9 @@ class GuardrailScanner:
             file_path = "template.yaml"
         else:
             raise ValueError("Format must be terraform or cloudformation.")
+        if not resources:
+            diagnostics.append({"severity": "Warning", "code": "NoResourcesFound",
+                                "message": "No supported infrastructure resources were found; this result is not a complete clean assessment."})
 
         scan_id = str(uuid.uuid4())
         findings: list[dict[str, Any]] = []
@@ -84,20 +87,33 @@ class GuardrailScanner:
                         "id": f"{resource_type}.{name}",
                         "attributes": attributes if isinstance(attributes, dict) else {},
                     })
-        return resources, []
+        diagnostics = []
+        if re.search(r"\b(?:var|local|data)\.[A-Za-z_]", source) or "${" in source:
+            diagnostics.append({"severity": "Warning", "code": "DynamicValueNotEvaluated",
+                                "message": "Terraform variables, data sources, and interpolated expressions are not resolved by this interview MVP."})
+        return resources, diagnostics
 
     def _cloudformation(self, source: str) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
         try:
             document = yaml.load(source, Loader=CfnLoader) or {}
         except yaml.YAMLError as exc:
             raise ValueError(f"CloudFormation parse failed: {exc}") from exc
+        if not isinstance(document, dict):
+            raise ValueError("CloudFormation document root must be a mapping.")
         resources = []
-        for name, item in (document.get("Resources") or {}).items():
+        cfn_resources = document.get("Resources") or {}
+        if not isinstance(cfn_resources, dict):
+            raise ValueError("CloudFormation Resources must be a mapping.")
+        for name, item in cfn_resources.items():
             if not isinstance(item, dict):
                 continue
             properties = item.get("Properties") or {}
             resources.append({"type": item.get("Type", ""), "id": str(name), "attributes": properties})
-        return resources, []
+        diagnostics = []
+        if re.search(r"!Ref|!Sub|!GetAtt|\bFn::", source):
+            diagnostics.append({"severity": "Warning", "code": "IntrinsicNotEvaluated",
+                                "message": "CloudFormation intrinsic functions are not evaluated by this interview MVP."})
+        return resources, diagnostics
 
     def _evaluate_resource(self, resource: dict[str, Any], source: str, file_path: str, findings: list[dict[str, Any]]) -> None:
         resource_type = resource["type"]
@@ -122,6 +138,8 @@ class GuardrailScanner:
             if public_acl:
                 self._add(findings, "AWS-S3-006", resource_id, file_path, line, {"AccessControl": attrs.get("AccessControl")})
             pab = attrs.get("PublicAccessBlockConfiguration") or {}
+            if not isinstance(pab, dict):
+                pab = {}
             for field, rule_id in (("BlockPublicAcls", "AWS-S3-001"), ("BlockPublicPolicy", "AWS-S3-002"),
                                    ("IgnorePublicAcls", "AWS-S3-003"), ("RestrictPublicBuckets", "AWS-S3-004")):
                 if pab.get(field) is False:
@@ -154,8 +172,8 @@ class GuardrailScanner:
         protocol = str(get("protocol", "IpProtocol") or "tcp").lower()
         start = self._integer(get("from_port", "FromPort"))
         end = self._integer(get("to_port", "ToPort"))
-        cidrs = get("cidr_blocks", "CidrIp") or []
-        ipv6 = get("ipv6_cidr_blocks", "CidrIpv6") or []
+        cidrs = get("cidr_blocks", "CidrIp") or (rule.get("cidr_ipv4") if not cfn else []) or []
+        ipv6 = get("ipv6_cidr_blocks", "CidrIpv6") or (rule.get("cidr_ipv6") if not cfn else []) or []
         cidrs = cidrs if isinstance(cidrs, list) else [cidrs]
         ipv6 = ipv6 if isinstance(ipv6, list) else [ipv6]
         public = any(str(cidr).strip() in {"0.0.0.0/0", "::/0"} for cidr in [*cidrs, *ipv6])
