@@ -1,0 +1,4 @@
+# Install the repository's Python API and AI assistant packages.
+# Requires Python 3.11 or newer.
+-e ./src/API/security_auditor_api
+-e ./src/AI/security_assistant
