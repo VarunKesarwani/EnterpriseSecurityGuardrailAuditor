@@ -1,0 +1,96 @@
+{
+  "modelVersion": "risk-v1",
+  "examples": [
+    {
+      "name": "one-critical-one-resource",
+      "assessedResources": 1,
+      "findings": [{ "severity": "Critical", "status": "Open" }],
+      "expectedScore": 100,
+      "expectedPoints": 10,
+      "expectedMaximumPoints": 10
+    },
+    {
+      "name": "high-and-medium-two-resources",
+      "assessedResources": 2,
+      "findings": [
+        { "severity": "High", "status": "Open" },
+        { "severity": "Medium", "status": "Open" }
+      ],
+      "expectedScore": 55,
+      "expectedPoints": 11,
+      "expectedMaximumPoints": 20
+    },
+    {
+      "name": "one-low-one-resource",
+      "assessedResources": 1,
+      "findings": [{ "severity": "Low", "status": "Open" }],
+      "expectedScore": 10,
+      "expectedPoints": 1,
+      "expectedMaximumPoints": 10
+    },
+    {
+      "name": "informational-zero-points",
+      "assessedResources": 2,
+      "findings": [{ "severity": "Informational", "status": "Open" }],
+      "expectedScore": 0,
+      "expectedPoints": 0,
+      "expectedMaximumPoints": 20
+    },
+    {
+      "name": "no-findings-with-assessed-resources",
+      "assessedResources": 4,
+      "findings": [],
+      "expectedScore": 0,
+      "expectedPoints": 0,
+      "expectedMaximumPoints": 40
+    },
+    {
+      "name": "rounds-score-to-two-decimals",
+      "assessedResources": 3,
+      "findings": [{ "severity": "Low", "status": "Open" }],
+      "expectedScore": 3.33,
+      "expectedPoints": 1,
+      "expectedMaximumPoints": 30
+    },
+    {
+      "name": "suppressed-critical-two-resources",
+      "assessedResources": 2,
+      "findings": [{ "severity": "Critical", "status": "Suppressed" }],
+      "expectedScore": 0,
+      "expectedPoints": 0,
+      "expectedMaximumPoints": 20
+    },
+    {
+      "name": "all-workflow-dispositions-excluded",
+      "assessedResources": 2,
+      "findings": [
+        { "severity": "Critical", "status": "Suppressed" },
+        { "severity": "High", "status": "AcceptedRisk" },
+        { "severity": "Medium", "status": "Resolved" },
+        { "severity": "Low", "status": "FalsePositive" }
+      ],
+      "expectedScore": 0,
+      "expectedPoints": 0,
+      "expectedMaximumPoints": 20
+    },
+    {
+      "name": "capped-multiple-findings-one-resource",
+      "assessedResources": 1,
+      "findings": [
+        { "severity": "Critical", "status": "Open" },
+        { "severity": "High", "status": "Open" }
+      ],
+      "expectedScore": 100,
+      "expectedPoints": 17,
+      "expectedMaximumPoints": 10
+    },
+    {
+      "name": "zero-assessed-resources",
+      "assessedResources": 0,
+      "findings": [],
+      "expectedScore": 0,
+      "expectedPoints": 0,
+      "expectedMaximumPoints": 0
+    }
+  ]
+}
