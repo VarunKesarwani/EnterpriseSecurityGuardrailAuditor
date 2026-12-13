@@ -135,18 +135,50 @@ public sealed record SecurityFinding
     public required JsonElement Evidence { get; init; }
     public required SourceLocation Location { get; init; }
     public required IReadOnlyList<RuleComplianceMapping> ComplianceMappings { get; init; }
+    /// <summary>Raw scanner observations retained when several engines normalize to one finding.</summary>
+    public IReadOnlyList<FindingObservation> Observations { get; init; } = [];
     public required string DeduplicationKey { get; init; }
     public FindingStatus Status { get; init; } = FindingStatus.Open;
+}
+
+public sealed record FindingObservation
+{
+    public required RuleEngine Engine { get; init; }
+    public required string EngineRuleId { get; init; }
+    public required string EngineVersion { get; init; }
+    public string? RuleVersion { get; init; }
+    public required string? ResourceId { get; init; }
+    public required string? Title { get; init; }
+    public required string? Description { get; init; }
+    public required Severity? Severity { get; init; }
+    public required SourceLocation Location { get; init; }
+    public required JsonElement Evidence { get; init; }
+    public required IReadOnlyList<RuleComplianceMapping> ComplianceMappings { get; init; }
 }
 
 public enum FindingStatus { Open, AcceptedRisk, Suppressed, Resolved, FalsePositive }
 
 public sealed record RiskScore
 {
+    public required Guid SnapshotId { get; init; }
     public required Guid ScanExecutionId { get; init; }
     public required decimal Score { get; init; }
     public required decimal MaximumScore { get; init; }
+    public required decimal RawRiskPoints { get; init; }
+    public required decimal MaximumRiskPoints { get; init; }
     public required string ModelVersion { get; init; }
+    public required IReadOnlyDictionary<Severity, int> SeverityWeights { get; init; }
     public required IReadOnlyDictionary<Severity, int> SeverityCounts { get; init; }
+    public required IReadOnlyDictionary<FindingStatus, int> ExcludedFindingCounts { get; init; }
+    public required IReadOnlyList<RiskScoreFindingInput> FindingInputs { get; init; }
+    public required IReadOnlyList<string> ContributingDeduplicationKeys { get; init; }
+    public required int AssessedResourceCount { get; init; }
     public required DateTimeOffset CalculatedAt { get; init; }
 }
+
+public sealed record RiskScoreFindingInput(
+    string DeduplicationKey,
+    Severity Severity,
+    FindingStatus Status,
+    int AppliedWeight,
+    bool IncludedInScore);

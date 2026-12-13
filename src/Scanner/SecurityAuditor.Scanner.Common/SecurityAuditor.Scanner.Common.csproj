@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Core/SecurityAuditor.Domain/SecurityAuditor.Domain.csproj" />
+    <ProjectReference Include="../../Core/SecurityAuditor.Compliance/SecurityAuditor.Compliance.csproj" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
   </ItemGroup>
 </Project>

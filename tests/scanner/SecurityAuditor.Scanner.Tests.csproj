@@ -19,9 +19,12 @@
     <ProjectReference Include="../../src/Scanner/TrivyAdapter/SecurityAuditor.TrivyAdapter.csproj" />
     <ProjectReference Include="../../src/Scanner/OPAAdapter/SecurityAuditor.OPAAdapter.csproj" />
     <ProjectReference Include="../../src/Scanner/PlatformRuleAdapter/SecurityAuditor.PlatformRuleAdapter.csproj" />
+    <ProjectReference Include="../../src/Core/SecurityAuditor.Compliance/SecurityAuditor.Compliance.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="fixtures/phase5/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="fixtures/phase6/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../compliance/**/*" Link="compliance/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../rules/aws/baseline.v1.0.4.json" Link="rules/aws/baseline.v1.0.4.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

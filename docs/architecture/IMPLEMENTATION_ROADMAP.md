@@ -3,7 +3,7 @@
 **Purpose:** Define a sequenced delivery plan from the current architecture scaffold to an enterprise-ready infrastructure security and compliance platform.  
 **Planning unit:** A phase contains one or more milestones. A milestone is complete only when its exit criteria are met and the outputs are versioned.  
 **Baseline:** AWS first; Terraform and CloudFormation; Angular UI; ASP.NET Core application API; isolated Python scanner workers; Checkov, Trivy, OPA; Python + LangChain for advisory AI; PostgreSQL; RabbitMQ.  
-**Status:** Phase 1 implementation artifacts are complete; Phase 1 validation remains. Phase 2 rule-pack loading, selection, and deterministic evaluation are implemented; validation remains. Phase 3 catalog loading, mapping provenance, and deterministic control assessment are implemented; mapping review and validation remain. The rest of the runtime platform has not yet been built.
+**Status:** Phase 1 artifacts are complete; its validation remains. Phase 2 rule-pack loading/evaluation is implemented; validation remains. Phase 3 catalog loading and control assessment are implemented; mapping review and validation remain. Phase 4 IaC ingestion and Phase 5 scanner adapter artifacts are present. Phase 6 finding normalization, compliance evaluation, risk snapshots, and golden validation are complete. Phase 7 persistence and the later runtime platform remain to be built.
 
 ## Delivery principles
 
@@ -220,6 +220,8 @@ These validation tasks have **not** been run as part of this implementation turn
 
 ## Phase 6 — Finding normalization, deduplication, compliance results, and risk
 
+**Status:** Complete. Outputs include the canonical finding contract, completed-scan assessment pipeline, versioned risk model and snapshots, and executable golden cases.
+
 **Milestones**
 
 - **M6.1 — Normalize and deduplicate findings:** Produce canonical SecurityFinding records with stable identity and provenance.
@@ -243,8 +245,10 @@ These validation tasks have **not** been run as part of this implementation turn
 **Components / paths**
 
 - Core domain/application services
-- `src/Scanner/` normalization pipeline
+- `src/Scanner/SecurityAuditor.Scanner.Common/` normalization and completed-scan assessment pipeline
+- [Phase 6 finding and risk contract](PHASE6_FINDING_RISK_CONTRACT.md)
 - Compliance catalogs and rule mappings
+- `tests/scanner/Phase6GoldenTests.cs` and `tests/scanner/fixtures/phase6/`
 - PostgreSQL schema in Phase 7
 - `tests/integration/`, `tests/policies/`
 
