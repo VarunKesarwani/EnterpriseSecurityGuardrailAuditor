@@ -121,9 +121,10 @@ class GuardrailScanner:
         resource_id = resource["id"]
         line = self._line_for(source, resource_id.split(".")[-1])
         if resource_type == "aws_s3_bucket":
-            acl = str(attrs.get("acl", "")).lower()
-            if acl in {"public-read", "public-read-write", "authenticated-read"}:
-                self._add(findings, "AWS-S3-006", resource_id, file_path, line, {"acl": acl})
+            acl_value = str(attrs.get("acl", ""))
+            acl = re.sub(r"[-_\s]", "", acl_value).lower()
+            if acl in {"publicread", "publicreadwrite", "authenticatedread"}:
+                self._add(findings, "AWS-S3-006", resource_id, file_path, line, {"acl": acl_value})
             if attrs.get("server_side_encryption_configuration") is None and attrs.get("bucket_encryption") is None:
                 self._add(findings, "AWS-S3-005", resource_id, file_path, line, {"encryptionConfigured": False})
         elif resource_type == "aws_s3_bucket_public_access_block":
@@ -134,7 +135,9 @@ class GuardrailScanner:
         elif resource_type == "aws_s3_bucket_server_side_encryption_configuration":
             return
         elif resource_type == "AWS::S3::Bucket":
-            public_acl = str(attrs.get("AccessControl", "")).lower() in {"public-read", "public-read-write", "authenticated-read"}
+            acl_value = str(attrs.get("AccessControl", ""))
+            acl = re.sub(r"[-_\s]", "", acl_value).lower()
+            public_acl = acl in {"publicread", "publicreadwrite", "authenticatedread"}
             if public_acl:
                 self._add(findings, "AWS-S3-006", resource_id, file_path, line, {"AccessControl": attrs.get("AccessControl")})
             pab = attrs.get("PublicAccessBlockConfiguration") or {}

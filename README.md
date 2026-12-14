@@ -86,4 +86,4 @@ security-auditor-api
 
 Open `http://127.0.0.1:5080`. The Python API serves the dependency-free dashboard preview and persists scans and review decisions in SQLite. The Angular source is in `src/Web/security-auditor-ui`; after npm registry access is available, run `npm install`, then `npm run build` there to compile Angular into the dashboard folder. For Ollama, set `AI_MODEL_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434`, and `AI_MODEL=<installed-model>` in the assistant process instead of configuring `OPENAI_API_KEY`.
 
-The demo stores review decisions in memory and is intended for local interview use. It does not apply IaC changes. Do not expose the demo endpoints as a production service.
+The Python API persists scan summaries, findings, human review decisions, and remediation workflow history in SQLite. AI explanations are advisory and require the separately configured LangChain assistant; they never alter deterministic findings or apply IaC changes. The demo endpoints do not provide user authentication and are intended for local interview use only. Do not expose them as a production service.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import mimetypes
 import os
 import re
 import urllib.error
@@ -148,7 +149,11 @@ class ApiHandler(BaseHTTPRequestHandler):
             return self._json(HTTPStatus.NOT_FOUND, {"detail": "Not found."})
         if not target.is_file():
             return self._json(HTTPStatus.NOT_FOUND, {"detail": "Not found."})
-        content_type = "text/html; charset=utf-8" if target.suffix.lower() in {".html", ".htm"} else None
+        content_type, _ = mimetypes.guess_type(target.name)
+        if content_type is None:
+            content_type = "application/octet-stream"
+        if content_type.startswith("text/") or content_type in {"application/javascript", "application/json", "image/svg+xml"}:
+            content_type += "; charset=utf-8"
         data = target.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type or "application/octet-stream")

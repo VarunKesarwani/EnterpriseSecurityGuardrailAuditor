@@ -27,3 +27,11 @@ The PDF provides this prompt template for the candidate's first message to their
 Project 2: Enterprise Security Guardrail Auditor. Build a scanner for Terraform and CloudFormation against a security baseline; flag high-risk patterns such as public S3 and internet-open SSH; show a visual risk-score dashboard. Phase 2 requires a Python-based, API-first solution and a free-tier database.
 
 The challenge's Phase 3 criteria also call for AI-led code changes (no candidate-authored manual edits), use of one AI agent, a full `prompts.md` audit log, and elapsed-time reporting. The final package checklist includes the Phase 1 Tagle summary, a public GitHub link, this prompt log, an AI-generated presentation, and confirmation that any cloud resources are decommissioned. No cloud resources have been provisioned by this implementation work.
+
+9. "Phase 3: The Vibe Coding Workfl ow
+
+Lead Architect mode: ON. We are building a Python-based, API-fi rst Enterprise Security Guardrail Auditor using a free database and a dashboard.\
+Rules:\
+● No Manual Edits: You provide all logic and fi xes. I will not edit any code.\
+● Audit Log: You must maintain a fi le named prompts.md. After every turn, update that fi le (or provide the text block) with the prompt I just used.\
+● Time-Check: Start a timer. Goal is an MVP in 4-6 hours (Max window: 16h). Report 'Elapsed Time' at the end of every response. Acknowledge and let's start."
