@@ -35,3 +35,7 @@ Rules:\
 ● No Manual Edits: You provide all logic and fi xes. I will not edit any code.\
 ● Audit Log: You must maintain a fi le named prompts.md. After every turn, update that fi le (or provide the text block) with the prompt I just used.\
 ● Time-Check: Start a timer. Goal is an MVP in 4-6 hours (Max window: 16h). Report 'Elapsed Time' at the end of every response. Acknowledge and let's start."
+
+10. "Confi rmation: All cloud resources decommissioned and accounts closed.
+
+help me with this for this project"
